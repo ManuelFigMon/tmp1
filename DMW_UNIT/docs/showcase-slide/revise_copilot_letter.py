@@ -78,6 +78,15 @@ LICENCE = (
     "app. This is a boundary in how the products are licensed, not a defect in what we have built."
 )
 
+COST = (
+    "On cost: Copilot Studio is billed as tenant-wide capacity rather than per user. The "
+    "smallest published pack is $200 per month for 25,000 Copilot Credits, and there is a "
+    "pay-as-you-go option with no upfront commitment. I am asking for a single pack for my "
+    "own development use to finish this proof of concept — not a rollout, and no other "
+    "seats. Aaron or Nicholas can confirm the rate that applies to our government tenant, "
+    "which may differ from the published list price."
+)
+
 VALUE = (
     "What approval gets us: the proof of concept is finished and the agent already answers "
     "questions correctly. The licence is what moves it from a separate tab into the tool our "
@@ -99,7 +108,8 @@ set_text(P[2], GAP)
 set_text(P[4], STUDIO)
 set_text(P[7], TECH)
 set_text(P[8], LICENCE)
-insert_after(P[8], VALUE)
+cost_par = insert_after(P[8], COST)
+insert_after(cost_par, VALUE)
 set_text(P[9], CLOSE)
 
 doc.save(OUT)
