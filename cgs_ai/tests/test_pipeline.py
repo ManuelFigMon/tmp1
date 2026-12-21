@@ -759,7 +759,7 @@ def test_the_lite_build_keeps_every_function_it_ever_published():
         run_name="cgs_ai_lite")
     published = ("doBasicHello", "doPersonalizedHello", "doDetailedHello",
                  "formatData", "formatCSV", "sendEmail", "surveySelect",
-                 "testWorkload")
+                 "testWorkload", "runSQLServerQuery")
     for name in published:
         assert callable(lite.get(name)), f"{name} is gone from the lite build"
         assert name in lite["__all__"], f"{name} is missing from __all__"
@@ -2889,3 +2889,130 @@ def test_the_package_helpers_win_when_the_package_is_present():
     import src.py.runSQLServerQuery as module
     assert module.STANDALONE is False
     assert module.logInfo.__module__ == "src.utils.logger"
+
+
+# --- runSQLServerQuery in the LITE build ------------------------------------
+
+def _liteNamespace():
+    """Run the lite file and return its namespace. Returns: dict."""
+    import runpy
+    return runpy.run_path(
+        str(ROOT / "src" / "py" / "lite" / "cgs_ai" / "__init__.py"),
+        run_name="cgs_ai_lite")
+
+
+def test_the_lite_build_loads_without_pyodbc_or_pandas(monkeypatch):
+    """The lite file must IMPORT on a machine that has neither.
+
+    This is the whole reason the third-party imports are inside the call.
+    The lite build is one file on a share, opened by people who have not
+    pip-installed anything; it may not refuse to load because a function
+    they are not calling has a dependency they do not have.
+    """
+    real = __import__
+
+    def blocked(name, *args, **kwargs):
+        if name.split(".")[0] in ("pyodbc", "pypyodbc", "pandas", "openpyxl"):
+            raise ImportError(f"No module named '{name}'")
+        return real(name, *args, **kwargs)
+
+    monkeypatch.setattr("builtins.__import__", blocked)
+    lite = _liteNamespace()
+    assert callable(lite["runSQLServerQuery"])
+    assert lite["doBasicHello"]() == "Hello, World!"
+
+
+def test_the_lite_query_signature_matches_the_full_module():
+    """Two copies of a function that drift are worse than one that is missing.
+
+    Parameters and DEFAULTS both: AsDataFrame defaulting to True in one build
+    and False in the other would make the same call return different things.
+    """
+    import ast, inspect
+    import src.py.runSQLServerQuery as full
+    lite = _liteNamespace()
+    for name in ("runSQLServerQuery", "buildConnectionString",
+                 "importOdbcModule", "toDataFrame"):
+        assert inspect.signature(lite[name]) == \
+               inspect.signature(getattr(full, name)), f"{name} has drifted"
+    # The ODBC preference order is part of the contract too.
+    assert lite["ODBC_MODULES"] == full.ODBC_MODULES == ("pyodbc", "pypyodbc")
+    assert lite["DEFAULT_ODBC_DRIVER"] == full.DEFAULT_ODBC_DRIVER
+
+
+def test_the_lite_query_returns_the_same_keys_as_the_full_one(monkeypatch,
+                                                              tmp_path):
+    """A caller must not have to know which build it imported."""
+    lite = _liteNamespace()
+    real = __import__
+
+    def fakeImport(name, *args, **kwargs):
+        if name == "pyodbc":
+            raise ImportError("DLL load failed while importing pyodbc: "
+                              "Access is denied.")
+        if name == "pypyodbc":
+            return _fakeOdbc("pypyodbc")
+        return real(name, *args, **kwargs)
+
+    monkeypatch.setattr("builtins.__import__", fakeImport)
+    out = tmp_path / "pals.csv"
+    result = lite["runSQLServerQuery"](
+        SQL_Statement="SELECT * FROM dbo.tblPALSList",
+        LOB_Catalog="DataMartDME", OutputCsvPath=str(out))
+
+    assert sorted(result) == ["Columns", "DataFrame", "DataSource",
+                              "DriverModule", "LOB_Catalog", "OutputCsvPath",
+                              "RowCount", "Rows"]
+    assert result["DriverModule"] == "pypyodbc"
+    assert result["RowCount"] == 1
+    assert result["Rows"][0] == {"PALSID": 1, "RecordType": "Investigation"}
+    # AsDataFrame defaults to True, so the frame is there without asking.
+    assert result["DataFrame"].shape == (1, 2)
+    # The CSV header is the SELECT order, not whatever a dict iterated to.
+    assert out.read_text(encoding="utf-8").splitlines()[0] == \
+        "PALSID,RecordType"
+
+
+def test_the_lite_connection_string_carries_no_credentials():
+    """Integrated Security only. This string gets logged, so it must be safe."""
+    lite = _liteNamespace()
+    built = lite["buildConnectionString"]("DataMartDME", "host,1433",
+                                          "ODBC Driver 17 for SQL Server")
+    assert "Trusted_Connection=yes" in built
+    for secret in ("PWD=", "UID=", "PASSWORD", "Persist Security Info"):
+        assert secret.upper() not in built.upper(), f"{secret} leaked"
+
+
+def test_the_lite_build_says_it_cannot_run_in_excel():
+    """Every other lite function works in Python in Excel. This one cannot.
+
+    Excel's Python runs in a managed Azure container with no network, no
+    filesystem and no pip, so there is no ODBC driver to reach and no server
+    to reach it. Somebody will try it anyway, so the docstring has to say so
+    rather than leave them reading a DLL error.
+    """
+    lite = _liteNamespace()
+    doc = lite["runSQLServerQuery"].__doc__
+    assert "CANNOT RUN INSIDE PYTHON IN EXCEL" in doc
+    assert "no network" in doc
+    # And the prerequisites a Windows user actually needs.
+    assert "ODBC Data Sources (64-bit)" in doc
+    assert "pip install pypyodbc" in doc
+
+
+def test_the_lite_build_still_has_no_internal_imports():
+    """One file, no src.* imports -- that is what makes it droppable anywhere.
+
+    Adding runSQLServerQuery meant inlining logWarn and writeCsv rather than
+    importing the package's. This is the test that keeps it that way.
+    """
+    import ast
+    source = (ROOT / "src" / "py" / "lite" / "cgs_ai"
+              / "__init__.py").read_text(encoding="utf-8")
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.ImportFrom) and (node.module or "").startswith("src"):
+            raise AssertionError(f"lite build imports {node.module}")
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                assert not alias.name.startswith("src"), \
+                    f"lite build imports {alias.name}"

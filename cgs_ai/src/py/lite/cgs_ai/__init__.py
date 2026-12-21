@@ -14,6 +14,14 @@
     and is the single third-party requirement; sendEmail needs nothing but
     smtplib and email, both standard library.
 
+    runSQLServerQuery adds two more, both imported LAZILY and only at the
+    moment they are needed, so this file still imports on a machine that has
+    neither:
+      - pyodbc OR pypyodbc, in that order, for the connection itself.
+      - pandas, for the DataFrame it returns by default. AsDataFrame=False
+        skips it entirely.
+    See PREREQUISITES in the runSQLServerQuery docstring before first use.
+
   Description:
     The full package is a folder tree that has to be on sys.path. This file
     is deliberately ONE file with NO internal imports, so it can be executed
@@ -46,8 +54,17 @@
     sendEmail  - SMTP notification to one or many recipients
     surveySelect - reproducible random sample of n rows from a DataFrame
     testWorkload - measure how this environment scales as a dataset grows
+    runSQLServerQuery - run a SQL Server query against a LOB catalog using
+                 Windows Integrated Security; returns a DataFrame by default.
+                 NEEDS A NETWORK AND AN ODBC DRIVER, so it cannot run inside
+                 Python in Excel -- see the LITE BUILD NOTE in its docstring.
 
   Change Log:
+    v1.2beta-lite - ADDED runSQLServerQuery, with the helpers it needs
+                    (importOdbcModule, buildConnectionString, toDataFrame)
+                    and two inlined utilities (logWarn, writeCsv).
+                    Nothing else in this file changed: every function that
+                    was here before is byte-for-byte what it was.
     v1.1beta-lite - ADDED doDetailedHello, surveySelect and testWorkload.
                     Nothing else in
                     this file changed: every function that was here
@@ -65,6 +82,7 @@ from __future__ import annotations
 
 import csv
 import io
+import os
 import platform
 import random
 import smtplib
@@ -77,10 +95,11 @@ from email.message import EmailMessage
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence
 
-__version__ = "1.1beta-lite"
+__version__ = "1.2beta-lite"
 __all__ = ["doBasicHello", "doPersonalizedHello", "doDetailedHello",
            "formatData",
            "formatCSV", "sendEmail", "surveySelect", "testWorkload",
+           "runSQLServerQuery",
            "__version__"]
 
 # --------------------------------------------------------------------- #
@@ -117,6 +136,16 @@ def logError(message: str) -> None:
     print(f"[cgs_ai-lite] ERROR {message}", file=sys.stderr)
 
 
+def logWarn(message: str) -> None:
+    """Write a warning line to stderr. Parameters: message (str).
+
+    Added in v1.2beta-lite for runSQLServerQuery, which warns when it falls
+    back from pyodbc to pypyodbc. A warning is not an error: the query still
+    runs, so logError would overstate it, and logInfo would hide it.
+    """
+    print(f"[cgs_ai-lite] WARN  {message}", file=sys.stderr)
+
+
 def asList(value: Any) -> List[str]:
     """Normalise a value into a list of non-empty strings.
 
@@ -149,6 +178,31 @@ def readCsv(inputPath: str) -> List[Dict[str, str]]:
     """
     with open(inputPath, encoding="utf-8-sig", newline="") as handle:
         return list(csv.DictReader(handle))
+
+
+def writeCsv(rows: Sequence[Dict[str, Any]], columns: Sequence[str],
+             outputPath: str) -> str:
+    """Write rows to a CSV with the standard library alone.
+
+    Parameters:
+        rows (sequence[dict]) - the rows to write.
+        columns (sequence[str]) - column names, in the order wanted. A row
+                                  missing one gets an empty cell; a row with
+                                  an extra key has it dropped.
+        outputPath (str)      - destination .csv; parent folders are created.
+    Returns: the path written, as a string.
+
+    `columns` is passed in rather than taken from the first row, so the
+    header matches the SELECT even when the result set is empty.
+    """
+    target = ensureParent(outputPath)
+    with open(target, "w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(columns),
+                                extrasaction="ignore")
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({c: row.get(c, "") for c in columns})
+    return str(target)
 
 
 # --------------------------------------------------------------------- #
@@ -821,6 +875,330 @@ def testWorkload(RowCount: int, ColumnCount: int, Increment: int = 10,
 
 
 # --------------------------------------------------------------------- #
+# SQL SERVER
+#
+# Added in v1.2beta-lite. Everything below imports its third-party modules
+# LAZILY, inside the call, so this file still loads on a machine that has
+# neither pyodbc nor pandas -- which includes Python in Excel.
+# --------------------------------------------------------------------- #
+
+#: Default server when none is passed and SQL_DATA_SOURCE is not set.
+DEFAULT_DATA_SOURCE = "my.dbserver.CCOM,1433"
+#: The OLE DB provider the SAS libname uses. Recorded for reference only:
+#: this function goes through ODBC, which is a DIFFERENT interface. Having
+#: MSOLEDBSQL19 installed does not mean you have an ODBC driver.
+DEFAULT_PROVIDER = "MSOLEDBSQL19"
+#: Default ODBC driver. Override with Driver= if your machine has 17, not 18.
+DEFAULT_ODBC_DRIVER = "ODBC Driver 18 for SQL Server"
+
+#: ODBC modules this will use, in order of preference. pyodbc first: it is
+#: maintained and faster. pypyodbc second: pure Python, so a managed build
+#: cannot refuse to load a DLL it does not have.
+ODBC_MODULES = ("pyodbc", "pypyodbc")
+
+
+def importOdbcModule():
+    """Import the first available ODBC module.
+
+    Parameters: none.
+    Returns: (module, name) - the imported module and which one it is.
+    Raises:
+        ImportError - none could be imported. The message carries EVERY
+                      failure, not just the last, because the two fail for
+                      different reasons and the reason decides the fix.
+
+    An ImportError here does NOT always mean "not installed". pyodbc is a
+    compiled extension, and a managed Windows machine can refuse to LOAD a
+    .pyd that pip installed perfectly well:
+
+        DLL load failed while importing pyodbc: Access is denied.
+
+    That is endpoint protection, AppLocker or file permissions, and `pip
+    install pyodbc` will not fix it. Hence the fallback, and hence both
+    messages being reported rather than collapsed into one.
+    """
+    failures = []
+    for name in ODBC_MODULES:
+        try:
+            module = __import__(name)
+        except ImportError as exc:
+            failures.append(f"  {name}: {exc}")
+            continue
+        if name != ODBC_MODULES[0]:
+            logWarn(f"pyodbc is unavailable; using {name} instead. "
+                    f"It is slower and less maintained -- worth fixing "
+                    f"pyodbc when you can.")
+        return module, name
+
+    raise ImportError(
+        "runSQLServerQuery needs an ODBC module and neither could be "
+        "imported:\n" + "\n".join(failures) + "\n"
+        "  FIX 1: pip install pyodbc        (preferred)\n"
+        "  FIX 2: pip install pypyodbc      (pure Python; no DLL to block)\n"
+        "  NOTE:  'DLL load failed ... Access is denied' means pyodbc IS\n"
+        "         installed and Windows refused to load it -- endpoint\n"
+        "         protection, AppLocker or file permissions. Reinstalling\n"
+        "         will not help; use pypyodbc or the PowerShell twin.\n"
+        "  FIX 3: use src/ps/runSQLServerQuery.ps1, which needs no module\n"
+        "         at all (built-in .NET System.Data.OleDb).")
+
+
+def buildConnectionString(LOB_Catalog: str, DataSource: str,
+                          Driver: str = DEFAULT_ODBC_DRIVER,
+                          TrustServerCertificate: bool = True) -> str:
+    """Build the ODBC connection string (Integrated Security, no password).
+
+    Parameters:
+        LOB_Catalog (str)  - Initial Catalog / database name.
+        DataSource (str)   - "server,port".
+        Driver (str)       - ODBC driver name.
+        TrustServerCertificate (bool) - set for self-signed server certs.
+    Returns:
+        str connection string. Contains no credentials -- safe to log.
+    """
+    parts = [f"DRIVER={{{Driver}}}", f"SERVER={DataSource}",
+             f"DATABASE={LOB_Catalog}", "Trusted_Connection=yes"]
+    if TrustServerCertificate:
+        parts.append("TrustServerCertificate=yes")
+    return ";".join(parts) + ";"
+
+
+def toDataFrame(rows, columns):
+    """Build a pandas DataFrame from the result set.
+
+    Parameters:
+        rows (list[dict]) - from the cursor.
+        columns (list[str]) - column names, in the order the query returned.
+    Returns: a pandas DataFrame.
+    Raises: ImportError - pandas is not installed.
+
+    `columns` is passed explicitly rather than left to pandas to infer from
+    the dicts. The order then matches the SELECT even when a row is empty,
+    and an EMPTY result still comes back with the right columns instead of
+    a 0x0 frame that breaks the next line of a notebook.
+    """
+    try:
+        import pandas as pd
+    except ImportError:
+        raise ImportError(
+            "AsDataFrame=True needs pandas. Install it with "
+            "'pip install pandas', or pass AsDataFrame=False and use "
+            "result['Rows'], which is a plain list of dicts.")
+    return pd.DataFrame(rows, columns=columns)
+
+
+def runSQLServerQuery(SQL_Statement: str, LOB_Catalog: str,
+                      DataSource: Optional[str] = None,
+                      OutputCsvPath: Optional[str] = None,
+                      Driver: str = DEFAULT_ODBC_DRIVER,
+                      TimeoutSeconds: int = 300,
+                      AsDataFrame: bool = True) -> Dict[str, Any]:
+    r"""Execute a SQL Server query and return its rows.
+
+    Parameters:
+        SQL_Statement (str)  - REQUIRED query text, exactly what the SAS
+                               version passes as &query.
+        LOB_Catalog (str)    - REQUIRED Initial Catalog, e.g. DataMartDME.
+        DataSource (str)     - "server,port"; defaults to the SQL_DATA_SOURCE
+                               environment variable, else
+                               my.dbserver.CCOM,1433. NO SPACE before the
+                               port: SAS tolerates "host, 1433", ODBC does
+                               not, and it fails as a TIMEOUT rather than a
+                               clear error.
+        OutputCsvPath (str)  - optional CSV to also write the rows to.
+                               Independent of AsDataFrame; you can have both.
+        Driver (str)         - ODBC driver name; see PREREQUISITES step 2.
+                               Default "ODBC Driver 18 for SQL Server".
+        TimeoutSeconds (int) - query timeout; default 300.
+        AsDataFrame (bool)   - build a pandas DataFrame and return it under
+                               the key DataFrame. DEFAULT TRUE. Pass False
+                               for a rows-only or CSV-only extract: that
+                               path needs no pandas and skips the copy a
+                               frame makes of the whole result set, which is
+                               worth having on a large SELECT *.
+    Returns:
+        dict with Rows (list[dict]), Columns (list[str]), RowCount,
+        LOB_Catalog, DataSource, OutputCsvPath, DriverModule (which of
+        pyodbc / pypyodbc was used) and DataFrame (a pandas DataFrame when
+        AsDataFrame is set, else None).
+
+        AsDataFrame=True does not MAKE the function return a frame on its
+        own -- it adds one to this dict. Pull it out with
+        `df = result["DataFrame"]`; the row count, the driver that was used
+        and the CSV path are all in the same dict beside it.
+    Raises:
+        ValueError  - a required parameter is missing.
+        ImportError - neither pyodbc nor pypyodbc could be imported; the
+                      message carries BOTH failures, names the pip commands
+                      and points at the PowerShell twin. Also raised when
+                      AsDataFrame is set and pandas is missing.
+        Exception   - driver/connection errors propagate from the module.
+
+    Equivalent to this SAS pass-through block:
+
+        proc sql noprint;
+          connect to oledb as myconn
+          (init_string="Provider=MSOLEDBSQL19;
+           Integrated Security=SSPI;
+           Persist Security Info=True;
+           Initial Catalog=&LOB_Catalog;
+           Data Source=my.dbserver.CCOM, 1433");
+          create table work.dmq_result as
+            select * from connection to myconn (&SQL_Statement);
+          disconnect from myconn;
+        quit;
+
+    Integrated Security is used, so NO password is ever handled, stored or
+    logged by this function.
+
+    PREREQUISITES -- do both before running anything:
+
+      1. INSTALL THE PYTHON PACKAGE
+
+             pip install pypyodbc
+
+         pyodbc is the faster, better-maintained choice and this function
+         prefers it automatically, so install that too if you can:
+
+             pip install pyodbc
+
+         If pyodbc is already installed but the import fails with
+
+             DLL load failed while importing pyodbc: Access is denied.
+
+         it is INSTALLED and Windows is refusing to load it -- endpoint
+         protection, AppLocker or file permissions. Reinstalling will not
+         help. pypyodbc is pure Python with no DLL to block, which is why
+         it is the fallback.
+
+      2. CHECK WHICH ODBC DRIVER YOU HAVE, AND MATCH YOUR CODE TO IT
+
+         The Python package talks to an ODBC DRIVER, and the driver talks
+         to SQL Server. They are different things: having the OLE DB
+         provider MSOLEDBSQL19, which the SAS libname uses, does NOT mean
+         you have an ODBC driver.
+
+         In Windows:
+           a. Open "ODBC Data Sources (64-bit)" from the Start menu. Use
+              the 64-bit one -- a 64-bit Python cannot use a 32-bit driver,
+              and the two are listed separately.
+           b. Go to the "Drivers" tab.
+           c. Look for "ODBC Driver 17 for SQL Server" or
+              "ODBC Driver 18 for SQL Server".
+
+         YOUR CODE MUST NAME A DRIVER THAT IS ON THAT LIST. Driver defaults
+         to 18; if the tab shows 17, pass it explicitly or the connection
+         fails with "Data source name not found and no default driver
+         specified", which reads like a server problem and is not one:
+
+             runSQLServerQuery(..., Driver="ODBC Driver 17 for SQL Server")
+
+         From Python, the same list without leaving the editor:
+
+             import pyodbc; print(pyodbc.drivers())
+
+    Example 1 -- a pandas DataFrame (the default; needs pandas):
+
+        import cgs_ai
+        result = cgs_ai.runSQLServerQuery(
+            SQL_Statement="SELECT * FROM dbo.tblPALSList "
+                          "WHERE RecordType IN ('Investigation') "
+                          "AND DateOpened > '2026-01-01'",
+            LOB_Catalog="DataMartDME",
+            DataSource="A70TPCGSDATA011.A70ADMED.COM,1433",
+            Driver="ODBC Driver 17 for SQL Server")
+
+        df = result["DataFrame"]
+        print(result["RowCount"], "rows via", result["DriverModule"])
+        print(df.head(10).to_string(index=False))
+
+    Example 2 -- a CSV, and no pandas anywhere:
+
+        import cgs_ai
+        result = cgs_ai.runSQLServerQuery(
+            SQL_Statement="SELECT * FROM dbo.tblPALSList "
+                          "WHERE RecordType IN ('Investigation') "
+                          "AND DateOpened > '2026-01-01'",
+            LOB_Catalog="DataMartDME",
+            DataSource="A70TPCGSDATA011.A70ADMED.COM,1433",
+            Driver="ODBC Driver 17 for SQL Server",
+            AsDataFrame=False,
+            OutputCsvPath=r"C:\code\python\out\pals.csv")
+
+        print(result["RowCount"], "rows ->", result["OutputCsvPath"])
+        for row in result["Rows"][:5]:      # plain dicts, no pandas
+            print(row)
+
+    Use in claims processing:
+        Pull a claims or denial extract straight from the LOB data mart into
+        Python or CSV, using the same catalog and credentials the SAS
+        pass-through block uses, with no password anywhere in the code.
+
+    LITE BUILD NOTE -- READ THIS BEFORE TRYING IT IN EXCEL.
+        THIS FUNCTION CANNOT RUN INSIDE PYTHON IN EXCEL. Every other
+        function in this build can: they are standard library, or they ask
+        for pandas, which Excel supplies. This one needs an outbound network
+        connection to a CGS server and an ODBC driver installed on the
+        machine, and Python in Excel has neither -- it runs in a Microsoft-
+        managed Azure container with no network, no filesystem and no pip.
+        The import will fail there, by design, with the ImportError above.
+
+        It is in this build so that ONE file is the whole toolkit on a
+        locked-down desktop or a UNC share, where it works normally. In
+        Excel, treat it as documentation: run it in VS Code, and bring the
+        result into the workbook as a CSV.
+
+        Also left out of this build, and present in the full module
+        (src/py/runSQLServerQuery.py): the .env lookup for SQL_DATA_SOURCE
+        via src.utils.config, which here reads the environment variable
+        directly, since a lite build has no project folder to find a .env in.
+    """
+    for name, value in (("SQL_Statement", SQL_Statement),
+                        ("LOB_Catalog", LOB_Catalog)):
+        if not value or not str(value).strip():
+            raise ValueError(f"required parameter '{name}' is missing or empty")
+
+    # The full package reads .env through src.utils.config. A lite build has
+    # no project folder, so the environment variable is the whole story --
+    # and every caller passes DataSource explicitly anyway.
+    dataSource = DataSource or os.environ.get("SQL_DATA_SOURCE",
+                                              DEFAULT_DATA_SOURCE)
+    odbc, odbcName = importOdbcModule()
+
+    connectionString = buildConnectionString(LOB_Catalog, dataSource, Driver)
+    logInfo(f"connecting to catalog '{LOB_Catalog}' on {dataSource} "
+            f"(Integrated Security, via {odbcName})")
+
+    rows: List[Dict[str, Any]] = []
+    columns: List[str] = []
+    with odbc.connect(connectionString, timeout=TimeoutSeconds) as connection:
+        cursor = connection.cursor()
+        cursor.execute(SQL_Statement)
+        if cursor.description:
+            columns = [c[0] for c in cursor.description]
+            for record in cursor.fetchall():
+                rows.append(dict(zip(columns, record)))
+        else:
+            logWarn("the statement returned no result set (not a SELECT?)")
+
+    logInfo(f"returned {len(rows)} row(s) x {len(columns)} column(s)")
+    written = None
+    if OutputCsvPath:
+        written = writeCsv(rows, columns, OutputCsvPath)
+        logInfo(f"wrote result set to {written}")
+
+    frame = None
+    if AsDataFrame:
+        frame = toDataFrame(rows, columns)
+        logInfo(f"built a DataFrame: {frame.shape[0]} x {frame.shape[1]}")
+
+    return {"Rows": rows, "Columns": columns, "RowCount": len(rows),
+            "LOB_Catalog": LOB_Catalog, "DataSource": dataSource,
+            "OutputCsvPath": written, "DriverModule": odbcName,
+            "DataFrame": frame}
+
+
+# --------------------------------------------------------------------- #
 # REGISTRATION
 #
 # runpy.run_path() executes this file but does not create an importable
@@ -843,7 +1221,7 @@ def _register(moduleName: str = "cgs_ai") -> None:
     module = types.ModuleType(moduleName)
     module.__doc__ = (f"cgs_ai lite build {__version__} "
                       "(3 greetings, formatData, sendEmail, surveySelect, "
-                      "testWorkload)")
+                      "testWorkload, runSQLServerQuery)")
     module.__version__ = __version__
     module.__all__ = list(__all__)
     module.doBasicHello = doBasicHello
@@ -863,6 +1241,15 @@ def _register(moduleName: str = "cgs_ai") -> None:
     module.defaultWorkload = defaultWorkload
     module.describeEnvironment = describeEnvironment
     module.stepSizes = stepSizes
+    module.runSQLServerQuery = runSQLServerQuery
+    # The helpers runSQLServerQuery is built from. importOdbcModule is the
+    # one to call on its own: it answers "is this machine able to connect at
+    # all" without opening a connection, and its ImportError names the fix.
+    # buildConnectionString shows exactly what will be sent, and contains no
+    # credentials, so it is safe to print when a connection is being debugged.
+    module.buildConnectionString = buildConnectionString
+    module.importOdbcModule = importOdbcModule
+    module.toDataFrame = toDataFrame
     sys.modules[moduleName] = module
 
 
