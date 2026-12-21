@@ -63,10 +63,13 @@ __version__ = "1.0beta"
 EXIT_OK, EXIT_USAGE = 0, 2
 
 #: Where the package source is read from, with room to grow. The sheet uses
-#: 869 rows today; the loader trims the empty tail itself, so this never has
-#: to be edited when the package gains a function.
-SOURCE_RANGE = "'__init__'!$A$1:$A$1200"
-SOURCE_ROWS = 1200
+#: 1,256 rows today; the loader trims the empty tail itself, so this only has
+#: to be edited when the package outgrows the range -- which runSQLServerQuery
+#: did, taking the lite build from 869 lines to 1,256. The builder RAISES
+#: rather than silently truncating the source, which is why that was caught
+#: instead of shipping a workbook whose package stopped halfway.
+SOURCE_RANGE = "'__init__'!$A$1:$A$2000"
+SOURCE_ROWS = 2000
 
 #: The claims data TEST2 samples.
 CLAIMS_RANGE = "Claims_Data!$A$1:$N$51"

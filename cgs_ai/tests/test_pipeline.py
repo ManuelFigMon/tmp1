@@ -3016,3 +3016,31 @@ def test_the_lite_build_still_has_no_internal_imports():
             for alias in node.names:
                 assert not alias.name.startswith("src"), \
                     f"lite build imports {alias.name}"
+
+
+def test_the_tests_workbook_range_still_covers_the_whole_lite_build():
+    """The __init__ worksheet's range must not stop halfway down the package.
+
+    The TESTS workbook pastes the lite build down column A and reads it back
+    with a fixed range. Grow the package past that range and the builder
+    raises -- which is the good outcome; the bad one would be a workbook
+    whose package stops mid-function and fails with a SyntaxError in Excel.
+    This test moves the discovery to here, where the package grows.
+    """
+    import importlib.util
+    path = ROOT / "src" / "utils" / "build_tests_workbook.py"
+    spec = importlib.util.spec_from_file_location("buildTestsWorkbook", path)
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
+
+    lines = len((ROOT / "src" / "py" / "lite" / "cgs_ai" / "__init__.py")
+                .read_text(encoding="utf-8").splitlines())
+    assert lines <= builder.SOURCE_ROWS, (
+        f"the lite build is {lines} lines, past the "
+        f"{builder.SOURCE_ROWS}-row range the loader reads -- raise "
+        f"SOURCE_ROWS and SOURCE_RANGE together")
+    # The two must agree, or the sheet is sized for one and read for another.
+    assert str(builder.SOURCE_ROWS) in builder.SOURCE_RANGE
+    # The loader trims the empty tail itself, which is why the range may be
+    # larger than the package without padding it with blank lines.
+    assert "dropna" in builder.LOADER_CODE
