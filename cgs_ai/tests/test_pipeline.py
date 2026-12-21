@@ -1581,15 +1581,21 @@ def test_a_quadratic_workload_is_caught(workload):
     # finished in milliseconds on a fast container, and the index was then
     # measuring scheduler jitter rather than scaling.
     #
-    # Repeats=3 because a SINGLE sample on the baseline step is what made
-    # this flaky: one slow first step (0.277s against a usual 0.165s)
+    # Repeats=5, not 3. Three was enough on a quiet machine and still
+    # failed inside the FULL suite while passing 4/4 on its own: the other
+    # tests' load stretches the baseline step, and every index divides by
+    # it. In isolation the index sits at 2.12-2.18 against a 1.5 threshold,
+    # so the headroom is not the problem -- the baseline's stability is.
+    #
+    # Originally Repeats=3, because a SINGLE sample on the baseline is what
+    # made this flaky in the first place: one slow first step (0.277s against a usual 0.165s)
     # deflated the ratio to 1.563, just under the assertion, while the true
     # value is near 2.0. Taking the median of three put the spread at
     # 2.03-2.31 over six runs, against 2.11-2.64 with one sample -- it is
     # the BASELINE's noise that matters, since every index divides by it.
     rows = workload.testWorkload(
         RowCount=20000, ColumnCount=4, Increment=50,
-        Work=quadratic, Repeats=3, AsDataFrame=False)
+        Work=quadratic, Repeats=5, AsDataFrame=False)
     assert all(not row["Note"] for row in rows), (
         "the test is sized too small to measure anything: "
         f"{[row['WorkSeconds'] for row in rows]}")
@@ -2724,3 +2730,87 @@ def test_the_driver_parameter_reaches_the_connection_string():
     assert "DATABASE=DataMartDME;" in built
     assert "Trusted_Connection=yes" in built
     assert "PWD=" not in built and "UID=" not in built, "no credentials ever"
+
+
+def test_asdataframe_returns_a_frame_with_the_select_order(monkeypatch):
+    """Columns come from the SELECT, not inferred from the dicts."""
+    pytest.importorskip("pandas")
+    import importlib, types, src.py.runSQLServerQuery as module
+    importlib.reload(module)
+    real = __import__
+
+    class Cur:
+        description = [("PALSID",), ("RecordType",), ("DateOpened",)]
+        def execute(self, sql): pass
+        def fetchall(self): return [(101, "Investigation", "2026-02-14")]
+    class Conn:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def cursor(self): return Cur()
+
+    def fakeImport(name, *args, **kwargs):
+        if name == "pyodbc":
+            fake = types.ModuleType("pyodbc")
+            fake.connect = lambda connectString='', timeout=0, **k: Conn()
+            return fake
+        return real(name, *args, **kwargs)
+
+    monkeypatch.setattr("builtins.__import__", fakeImport)
+    result = module.runSQLServerQuery(
+        SQL_Statement="SELECT * FROM dbo.tblPALSList",
+        LOB_Catalog="DataMartDME", DataSource="host,1433", AsDataFrame=True)
+    frame = result["DataFrame"]
+    assert list(frame.columns) == ["PALSID", "RecordType", "DateOpened"]
+    assert frame.shape == (1, 3)
+    # No CSV unless one was asked for.
+    assert result["OutputCsvPath"] is None
+
+
+def test_an_empty_result_still_has_its_columns():
+    """A 0x0 frame breaks the next line of a notebook.
+
+    Passing columns explicitly is what keeps an empty result usable: the
+    caller can still select, filter and concat against it.
+    """
+    pytest.importorskip("pandas")
+    from src.py.runSQLServerQuery import toDataFrame
+    frame = toDataFrame([], ["PALSID", "RecordType", "DateOpened"])
+    assert frame.shape == (0, 3)
+    assert list(frame.columns) == ["PALSID", "RecordType", "DateOpened"]
+
+
+def test_the_frame_is_only_built_when_asked_for(monkeypatch):
+    """Default off, so the module still runs with no pandas installed."""
+    import importlib, types, src.py.runSQLServerQuery as module
+    importlib.reload(module)
+    real = __import__
+
+    class Cur:
+        description = [("PALSID",)]
+        def execute(self, sql): pass
+        def fetchall(self): return [(1,)]
+    class Conn:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def cursor(self): return Cur()
+
+    def fakeImport(name, *args, **kwargs):
+        if name == "pyodbc":
+            fake = types.ModuleType("pyodbc")
+            fake.connect = lambda connectString='', timeout=0, **k: Conn()
+            return fake
+        if name == "pandas":
+            raise ImportError("No module named 'pandas'")
+        return real(name, *args, **kwargs)
+
+    monkeypatch.setattr("builtins.__import__", fakeImport)
+    result = module.runSQLServerQuery(
+        SQL_Statement="SELECT 1", LOB_Catalog="DataMartDME",
+        DataSource="host,1433")
+    assert result["DataFrame"] is None
+    assert result["RowCount"] == 1
+
+    with pytest.raises(ImportError, match="pip install pandas"):
+        module.runSQLServerQuery(
+            SQL_Statement="SELECT 1", LOB_Catalog="DataMartDME",
+            DataSource="host,1433", AsDataFrame=True)

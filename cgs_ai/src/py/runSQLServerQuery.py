@@ -145,11 +145,36 @@ def buildConnectionString(LOB_Catalog: str, DataSource: str,
     return ";".join(parts) + ";"
 
 
+def toDataFrame(rows, columns):
+    """Build a pandas DataFrame from the result set.
+
+    Parameters:
+        rows (list[dict]) - from the cursor.
+        columns (list[str]) - column names, in the order the query returned.
+    Returns: a pandas DataFrame.
+    Raises: ImportError - pandas is not installed.
+
+    `columns` is passed explicitly rather than left to pandas to infer from
+    the dicts. The order then matches the SELECT even when a row is empty,
+    and an EMPTY result still comes back with the right columns instead of
+    a 0x0 frame that breaks the next line of a notebook.
+    """
+    try:
+        import pandas as pd
+    except ImportError:
+        raise ImportError(
+            "AsDataFrame=True needs pandas. Install it with "
+            "'pip install pandas', or leave AsDataFrame off and use "
+            "result['Rows'], which is a plain list of dicts.")
+    return pd.DataFrame(rows, columns=columns)
+
+
 def runSQLServerQuery(SQL_Statement: str, LOB_Catalog: str,
                       DataSource: Optional[str] = None,
                       OutputCsvPath: Optional[str] = None,
                       Driver: str = DEFAULT_ODBC_DRIVER,
-                      TimeoutSeconds: int = 300) -> Dict[str, Any]:
+                      TimeoutSeconds: int = 300,
+                      AsDataFrame: bool = False) -> Dict[str, Any]:
     """Execute a SQL Server query and return its rows.
 
     Parameters:
@@ -161,15 +186,21 @@ def runSQLServerQuery(SQL_Statement: str, LOB_Catalog: str,
         OutputCsvPath (str)  - optional CSV to also write the rows to.
         Driver (str)         - ODBC driver name.
         TimeoutSeconds (int) - query timeout.
+        AsDataFrame (bool)   - also return the rows as a pandas DataFrame
+                               under the key DataFrame. Default False, so
+                               the function still imports and runs with no
+                               pandas installed.
     Returns:
         dict with Rows (list[dict]), Columns (list[str]), RowCount,
-        LOB_Catalog, DataSource, OutputCsvPath and DriverModule (which of
-        pyodbc / pypyodbc was used).
+        LOB_Catalog, DataSource, OutputCsvPath, DriverModule (which of
+        pyodbc / pypyodbc was used) and DataFrame (a pandas DataFrame when
+        AsDataFrame is set, else None).
     Raises:
         ValueError  - a required parameter is missing.
         ImportError - neither pyodbc nor pypyodbc could be imported; the
                       message carries BOTH failures, names the pip commands
-                      and points at the PowerShell twin.
+                      and points at the PowerShell twin. Also raised when
+                      AsDataFrame is set and pandas is missing.
         Exception   - driver/connection errors propagate from the module.
 
     Use in claims processing:
@@ -207,6 +238,12 @@ def runSQLServerQuery(SQL_Statement: str, LOB_Catalog: str,
         written = writeCsv(rows, columns, OutputCsvPath)
         logInfo(f"wrote result set to {written}")
 
+    frame = None
+    if AsDataFrame:
+        frame = toDataFrame(rows, columns)
+        logInfo(f"built a DataFrame: {frame.shape[0]} x {frame.shape[1]}")
+
     return {"Rows": rows, "Columns": columns, "RowCount": len(rows),
             "LOB_Catalog": LOB_Catalog, "DataSource": dataSource,
-            "OutputCsvPath": written, "DriverModule": odbcName}
+            "OutputCsvPath": written, "DriverModule": odbcName,
+            "DataFrame": frame}
