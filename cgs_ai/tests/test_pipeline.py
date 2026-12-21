@@ -759,7 +759,9 @@ def test_the_lite_build_keeps_every_function_it_ever_published():
         run_name="cgs_ai_lite")
     published = ("doBasicHello", "doPersonalizedHello", "doDetailedHello",
                  "formatData", "formatCSV", "sendEmail", "surveySelect",
-                 "testWorkload", "runSQLServerQuery")
+                 "testWorkload", "runSQLServerQuery",
+                 "doSentimentAnalysis", "visualizeNLP", "summarizeText",
+                 "categorizeText", "createExecutiveBriefing")
     for name in published:
         assert callable(lite.get(name)), f"{name} is gone from the lite build"
         assert name in lite["__all__"], f"{name} is missing from __all__"
@@ -3044,3 +3046,173 @@ def test_the_tests_workbook_range_still_covers_the_whole_lite_build():
     # The loader trims the empty tail itself, which is why the range may be
     # larger than the package without padding it with blank lines.
     assert "dropna" in builder.LOADER_CODE
+
+
+# --- the Snowflake Notebook functions in the lite build ---------------------
+
+SNOWFLAKE_FUNCTIONS = ("doSentimentAnalysis", "visualizeNLP", "summarizeText",
+                       "categorizeText", "createExecutiveBriefing")
+
+
+def _commentsCsv(tmp_path):
+    """A small CSV with an ID and a COMMENT column. Returns: Path."""
+    target = tmp_path / "comments.csv"
+    rows = [("1", "I strongly support this rule, it will improve patient care"),
+            ("2", "I oppose this proposal, the burden on providers is harmful"),
+            ("3", "No opinion stated here"),
+            ("4", "Medicare reimbursement rates for physician billing are low"),
+            ("5", "Prior authorization paperwork is an administrative burden"),
+            ("6", "")]
+    with open(target, "w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["ID", "COMMENT"])
+        writer.writerows(rows)
+    return target
+
+
+def test_every_snowflake_function_returns_none_off_linux(monkeypatch,
+                                                         tmp_path):
+    """The platform guard is the contract: a NOTE and None, never a crash.
+
+    These run in a Snowflake Notebook on Linux. Somebody will call one from
+    Windows or from Python in Excel, and the guard is what makes that a
+    readable message instead of a traceback halfway through a dependency
+    import. Checked for ALL FIVE, because a guard is only useful if none of
+    them is missing it.
+    """
+    import platform as platformModule
+    lite = _liteNamespace()
+    monkeypatch.setattr(platformModule, "platform",
+                        lambda: "Windows-11-10.0.22631-SP0")
+    source = str(_commentsCsv(tmp_path))
+    for name in SNOWFLAKE_FUNCTIONS:
+        assert lite[name](source) is None, f"{name} did not guard the platform"
+
+
+def test_the_sentiment_proxy_classifies_and_counts(tmp_path):
+    """doSentimentAnalysis for real: pandas is all it needs with CREATE_BAR off."""
+    lite = _liteNamespace()
+    if not platform.platform().startswith("Linux"):
+        pytest.skip("the function guards on Linux by design")
+    frame = lite["doSentimentAnalysis"](str(_commentsCsv(tmp_path)))
+    assert frame is not None
+    labels = list(frame["COMMENT_SENTIMENT"])
+    assert labels[0] == "Positive Language"       # support, improve
+    assert labels[1] == "Negative Language"       # oppose, harmful, burden
+    assert labels[2] == "Neutral / Other"         # neither
+    # The structural metrics are added, and the working column is cleaned up.
+    assert {"char_count", "word_count"} <= set(frame.columns)
+    assert "_text_work" not in frame.columns and "sentiment_proxy" not in frame
+    # An empty comment must not crash the counters.
+    assert frame["char_count"].iloc[-1] == 0
+
+
+def test_the_result_column_name_follows_the_comment_column(tmp_path):
+    """result_col defaults to <comment_col>_SENTIMENT, and can be overridden."""
+    lite = _liteNamespace()
+    if not platform.platform().startswith("Linux"):
+        pytest.skip("the function guards on Linux by design")
+    source = str(_commentsCsv(tmp_path))
+    assert "COMMENT_SENTIMENT" in lite["doSentimentAnalysis"](source).columns
+    named = lite["doSentimentAnalysis"](source, result_col="TONE")
+    assert "TONE" in named.columns and "COMMENT_SENTIMENT" not in named.columns
+
+
+def test_a_missing_column_is_reported_not_raised(tmp_path, capsys):
+    """A wrong column name is a typo, not a crash -- it names what IS there.
+
+    All four CSV-reading functions look the column up case-insensitively and
+    print the available columns when it misses, which is the difference
+    between a one-second fix and a support ticket.
+    """
+    lite = _liteNamespace()
+    if not platform.platform().startswith("Linux"):
+        pytest.skip("the functions guard on Linux by design")
+    source = str(_commentsCsv(tmp_path))
+    for name in ("doSentimentAnalysis", "categorizeText"):
+        assert lite[name](source, comment_col="NOPE") is None
+        printed = capsys.readouterr().out
+        assert "not found" in printed and "COMMENT" in printed
+    # And the lookup really is case-insensitive.
+    assert lite["doSentimentAnalysis"](source, comment_col="comment") is not None
+
+
+def test_comments_are_scored_into_cms_domains(tmp_path):
+    """categorizeText for real: keyword scoring, no model download."""
+    lite = _liteNamespace()
+    if not platform.platform().startswith("Linux"):
+        pytest.skip("the function guards on Linux by design")
+    frame = lite["categorizeText"](str(_commentsCsv(tmp_path)))
+    assert frame is not None
+    categories = list(frame["COMMENT_CATEGORY"])
+    assert categories[3] == "Medicare/Medicaid Reimbursement"
+    assert categories[4] == "Provider Administrative Burden"
+    # An empty comment scores nothing, so it is Uncategorized, not a guess.
+    assert categories[-1] == "Uncategorized"
+    assert {"character_count", "word_count", "overall_sentiment"} <= \
+        set(frame.columns)
+
+
+def test_an_invalid_visualization_type_is_named(tmp_path, capsys):
+    """visualizeNLP rejects a viz_type it does not know, and lists the three.
+
+    NOTE ON ORDERING, which this test had to be corrected to match: the
+    viz_type check sits AFTER the pandas/matplotlib/seaborn imports, so on a
+    machine without matplotlib a typo'd viz_type raises ModuleNotFoundError
+    rather than printing the NOTE. Moving the check above the imports would
+    make the message reachable everywhere; that is a change to the supplied
+    code, so it is flagged rather than made here.
+    """
+    lite = _liteNamespace()
+    if not platform.platform().startswith("Linux"):
+        pytest.skip("the function guards on Linux by design")
+    try:
+        result = lite["visualizeNLP"](str(_commentsCsv(tmp_path)),
+                                      viz_type="PIE_CHART")
+    except ModuleNotFoundError as exc:
+        pytest.skip(f"the check sits below the plotting imports: {exc}")
+    assert result is None
+    printed = capsys.readouterr().out
+    assert "Invalid viz_type" in printed
+    for valid in ("WORD_CLOUD", "WORD_DIST", "BOTH"):
+        assert valid in printed
+
+
+def test_an_unsupported_briefing_format_is_named(tmp_path, capsys):
+    """createExecutiveBriefing lists the formats it does support."""
+    lite = _liteNamespace()
+    if not platform.platform().startswith("Linux"):
+        pytest.skip("the function guards on Linux by design")
+    try:
+        result = lite["createExecutiveBriefing"](
+            str(_commentsCsv(tmp_path)), text_col="COMMENT",
+            output_file=str(tmp_path / "memo.rtf"))
+    except ModuleNotFoundError as exc:
+        # snowflake is imported before the extension is checked, so this
+        # path is only reachable where Snowpark is installed.
+        pytest.skip(f"needs Snowpark to reach the extension check: {exc}")
+    assert result is None
+    assert "Unsupported output extension" in capsys.readouterr().out
+
+
+def test_the_lite_build_loads_without_any_of_the_nlp_dependencies(monkeypatch):
+    """Nine optional packages, every one imported inside its function.
+
+    The lite build is opened by people who have pip-installed nothing. It
+    may not refuse to load because summarizeText wants Snowpark.
+    """
+    real = __import__
+    optional = ("pyodbc", "pypyodbc", "pandas", "openpyxl", "matplotlib",
+                "seaborn", "tqdm", "snowflake", "reportlab", "docx",
+                "wordcloud", "nltk", "transformers")
+
+    def blocked(name, *args, **kwargs):
+        if name.split(".")[0] in optional:
+            raise ImportError(f"No module named '{name}'")
+        return real(name, *args, **kwargs)
+
+    monkeypatch.setattr("builtins.__import__", blocked)
+    lite = _liteNamespace()
+    for name in SNOWFLAKE_FUNCTIONS + ("runSQLServerQuery",):
+        assert callable(lite[name]), f"{name} did not survive the import block"
+    assert lite["doBasicHello"]() == "Hello, World!"

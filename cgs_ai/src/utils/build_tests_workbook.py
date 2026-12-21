@@ -62,14 +62,16 @@ __version__ = "1.0beta"
 
 EXIT_OK, EXIT_USAGE = 0, 2
 
-#: Where the package source is read from, with room to grow. The sheet uses
-#: 1,256 rows today; the loader trims the empty tail itself, so this only has
-#: to be edited when the package outgrows the range -- which runSQLServerQuery
-#: did, taking the lite build from 869 lines to 1,256. The builder RAISES
-#: rather than silently truncating the source, which is why that was caught
-#: instead of shipping a workbook whose package stopped halfway.
-SOURCE_RANGE = "'__init__'!$A$1:$A$2000"
-SOURCE_ROWS = 2000
+#: Where the package source is read from, with room to grow. The loader trims
+#: the empty tail itself, so this only has to be edited when the package
+#: outgrows the range. It has twice in short order: runSQLServerQuery took the
+#: lite build from 869 to 1,256 lines, and the five Snowflake Notebook
+#: functions took it to ~2,250. The builder RAISES rather than silently
+#: truncating, which is why both were caught instead of shipping a workbook
+#: whose package stopped halfway. Headroom is cheap; a truncated package is
+#: a SyntaxError in Excel with no clue as to the cause.
+SOURCE_RANGE = "'__init__'!$A$1:$A$4000"
+SOURCE_ROWS = 4000
 
 #: The claims data TEST2 samples.
 CLAIMS_RANGE = "Claims_Data!$A$1:$N$51"
