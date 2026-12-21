@@ -6,7 +6,7 @@
                   Windows Integrated Security and return the result set.
   Version       : 1.0beta
   Created       : 2026-08-26
-  Last Modified : 2026-08-26
+  Last Modified : 2026-12-21
 
   Dependencies:
     pyodbc OR pypyodbc, imported lazily, in that order. Either works: they
@@ -24,6 +24,58 @@
     The PowerShell twin needs no module at all (it uses the built-in .NET
     System.Data.OleDb), so prefer the PowerShell version on a locked-down
     server where pip installs are not permitted.
+
+  PREREQUISITES -- do these two before running anything:
+
+    1. INSTALL THE PYTHON PACKAGE
+
+           pip install pypyodbc
+
+       pyodbc is the faster, better-maintained choice and this module
+       prefers it automatically, so install that too if you can:
+
+           pip install pyodbc
+
+       If pyodbc is already installed but the import fails with
+
+           DLL load failed while importing pyodbc: Access is denied.
+
+       it is INSTALLED and Windows is refusing to load it -- endpoint
+       protection, AppLocker or file permissions. Reinstalling will not
+       help. pypyodbc is pure Python with no DLL to block, which is why it
+       is the fallback and why it is the one named first above.
+
+    2. CHECK WHICH ODBC DRIVER YOU HAVE, AND MATCH YOUR CODE TO IT
+
+       The Python package talks to an ODBC DRIVER, and the driver talks to
+       SQL Server. They are different things: having the OLE DB provider
+       MSOLEDBSQL19, which the SAS libname uses, does NOT mean you have an
+       ODBC driver.
+
+       In Windows:
+         a. Open "ODBC Data Sources (64-bit)" from the Start menu.
+            Use the 64-bit one -- a 64-bit Python cannot use a 32-bit
+            driver, and the two are listed separately.
+         b. Go to the "Drivers" tab.
+         c. Look for "ODBC Driver 17 for SQL Server" or
+            "ODBC Driver 18 for SQL Server".
+
+       YOUR CODE MUST NAME A DRIVER THAT IS ON THAT LIST. The Driver
+       parameter defaults to ODBC Driver 18; if the tab shows 17, pass it
+       explicitly or the connection fails with "Data source name not found
+       and no default driver specified", which reads like a server problem
+       and is not one:
+
+           runSQLServerQuery(..., Driver="ODBC Driver 17 for SQL Server")
+
+       From Python, the same list without leaving the editor:
+
+           import pyodbc; print(pyodbc.drivers())
+
+       Neither 17 nor 18 present and you cannot install one? Use the
+       PowerShell twin, src/ps/runSQLServerQuery.ps1. It goes through OLE
+       DB rather than ODBC, matches the SAS libname exactly, and needs
+       nothing installed at all.
 
   Description:
     Python equivalent of this SAS pass-through block:
@@ -44,11 +96,38 @@
     logged by this function.
 
   Input Parameters (required first):
-    SQL_Statement (REQUIRED, str) - the query to execute.
-    LOB_Catalog   (REQUIRED, str) - Initial Catalog, e.g. DataMartKYA.
-    DataSource    (optional, str) - server,port; defaults to SQL_DATA_SOURCE
-                                    in .env, else my.dbserver.CCOM,1433.
-    OutputCsvPath (optional, str) - when given, the rows are also written here.
+    SQL_Statement  (REQUIRED, str) - the query to execute.
+    LOB_Catalog    (REQUIRED, str) - Initial Catalog, e.g. DataMartKYA.
+    DataSource     (optional, str) - "server,port"; defaults to
+                                     SQL_DATA_SOURCE in .env, else
+                                     my.dbserver.CCOM,1433. NO SPACE before
+                                     the port: SAS tolerates "host, 1433",
+                                     ODBC does not, and it fails as a
+                                     timeout rather than a clear error.
+    OutputCsvPath  (optional, str) - when given, the rows are also written
+                                     here. Independent of AsDataFrame.
+    Driver         (optional, str) - ODBC driver name; see PREREQUISITES
+                                     step 2. Default "ODBC Driver 18 for
+                                     SQL Server".
+    TimeoutSeconds (optional, int) - query timeout; default 300.
+    AsDataFrame    (optional, bool)- also return a pandas DataFrame under
+                                     the DataFrame key. Default False, so
+                                     pandas stays optional.
+
+  Example:
+      from src.py.runSQLServerQuery import runSQLServerQuery
+
+      result = runSQLServerQuery(
+          SQL_Statement="SELECT * FROM dbo.tblPALSList "
+                        "WHERE RecordType IN ('Investigation') "
+                        "AND DateOpened > '2026-01-01'",
+          LOB_Catalog="DataMartDME",
+          DataSource="A70TPCGSDATA011.A70ADMED.COM,1433",
+          Driver="ODBC Driver 17 for SQL Server",
+          AsDataFrame=True)
+
+      df = result["DataFrame"]
+      print(result["RowCount"], "rows via", result["DriverModule"])
 =====================================================================
 """
 
