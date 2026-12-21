@@ -9,9 +9,21 @@
   Last Modified : 2026-08-26
 
   Dependencies:
-    pyodbc, imported lazily. The PowerShell twin needs no module at all
-    (it uses the built-in .NET System.Data.OleDb), so prefer the PowerShell
-    version on a locked-down server where pip installs are not permitted.
+    pyodbc OR pypyodbc, imported lazily, in that order. Either works: they
+    implement the same DB-API surface, and this module uses only connect()
+    with a timeout, the connection as a context manager, and the standard
+    cursor / execute / description / fetchall.
+
+    pypyodbc is the fallback because pyodbc is a compiled extension and a
+    managed Windows build can refuse to LOAD it even when pip installed it
+    cleanly -- "DLL load failed while importing pyodbc: Access is denied",
+    which is endpoint protection, AppLocker or file permissions, not a
+    missing package. pypyodbc is pure Python, so nothing has a DLL to
+    block. Prefer pyodbc where it works: it is maintained and faster.
+
+    The PowerShell twin needs no module at all (it uses the built-in .NET
+    System.Data.OleDb), so prefer the PowerShell version on a locked-down
+    server where pip installs are not permitted.
 
   Description:
     Python equivalent of this SAS pass-through block:
@@ -61,6 +73,58 @@ DEFAULT_PROVIDER = "MSOLEDBSQL19"
 DEFAULT_ODBC_DRIVER = "ODBC Driver 18 for SQL Server"
 
 
+#: ODBC modules this will use, in order of preference. pyodbc first: it is
+#: maintained and faster. pypyodbc second: pure Python, so a managed build
+#: cannot refuse to load a DLL it does not have.
+ODBC_MODULES = ("pyodbc", "pypyodbc")
+
+
+def importOdbcModule():
+    """Import the first available ODBC module.
+
+    Parameters: none.
+    Returns: (module, name) - the imported module and which one it is.
+    Raises:
+        ImportError - none could be imported. The message carries EVERY
+                      failure, not just the last, because the two fail for
+                      different reasons and the reason decides the fix.
+
+    An ImportError here does NOT always mean "not installed". pyodbc is a
+    compiled extension, and a managed Windows machine can refuse to LOAD a
+    .pyd that pip installed perfectly well:
+
+        DLL load failed while importing pyodbc: Access is denied.
+
+    That is endpoint protection, AppLocker or file permissions, and `pip
+    install pyodbc` will not fix it. Hence the fallback, and hence both
+    messages being reported rather than collapsed into one.
+    """
+    failures = []
+    for name in ODBC_MODULES:
+        try:
+            module = __import__(name)
+        except ImportError as exc:
+            failures.append(f"  {name}: {exc}")
+            continue
+        if name != ODBC_MODULES[0]:
+            logWarn(f"pyodbc is unavailable; using {name} instead. "
+                    f"It is slower and less maintained -- worth fixing "
+                    f"pyodbc when you can.")
+        return module, name
+
+    raise ImportError(
+        "runSQLServerQuery needs an ODBC module and neither could be "
+        "imported:\n" + "\n".join(failures) + "\n"
+        "  FIX 1: pip install pyodbc        (preferred)\n"
+        "  FIX 2: pip install pypyodbc      (pure Python; no DLL to block)\n"
+        "  NOTE:  'DLL load failed ... Access is denied' means pyodbc IS\n"
+        "         installed and Windows refused to load it -- endpoint\n"
+        "         protection, AppLocker or file permissions. Reinstalling\n"
+        "         will not help; use pypyodbc or the PowerShell twin.\n"
+        "  FIX 3: use src/ps/runSQLServerQuery.ps1, which needs no module\n"
+        "         at all (built-in .NET System.Data.OleDb).")
+
+
 def buildConnectionString(LOB_Catalog: str, DataSource: str,
                           Driver: str = DEFAULT_ODBC_DRIVER,
                           TrustServerCertificate: bool = True) -> str:
@@ -99,13 +163,14 @@ def runSQLServerQuery(SQL_Statement: str, LOB_Catalog: str,
         TimeoutSeconds (int) - query timeout.
     Returns:
         dict with Rows (list[dict]), Columns (list[str]), RowCount,
-        LOB_Catalog, DataSource and OutputCsvPath.
+        LOB_Catalog, DataSource, OutputCsvPath and DriverModule (which of
+        pyodbc / pypyodbc was used).
     Raises:
         ValueError  - a required parameter is missing.
-        ImportError - pyodbc is not installed; message names the pip command
-                      and points at the PowerShell twin as the no-install
-                      alternative.
-        Exception   - driver/connection errors propagate from pyodbc.
+        ImportError - neither pyodbc nor pypyodbc could be imported; the
+                      message carries BOTH failures, names the pip commands
+                      and points at the PowerShell twin.
+        Exception   - driver/connection errors propagate from the module.
 
     Use in claims processing:
         Pull a claims or denial extract straight from the LOB data mart into
@@ -118,22 +183,15 @@ def runSQLServerQuery(SQL_Statement: str, LOB_Catalog: str,
             raise ValueError(f"required parameter '{name}' is missing or empty")
 
     dataSource = DataSource or getConfig("SQL_DATA_SOURCE", DEFAULT_DATA_SOURCE)
-    try:
-        import pyodbc
-    except ImportError:
-        raise ImportError(
-            "runSQLServerQuery requires pyodbc. Install it with "
-            "'pip install pyodbc'. Alternatively use the PowerShell twin "
-            "(src/ps/runSQLServerQuery.ps1), which needs no module because it "
-            "uses the built-in .NET System.Data.OleDb provider.")
+    odbc, odbcName = importOdbcModule()
 
     connectionString = buildConnectionString(LOB_Catalog, dataSource, Driver)
     logInfo(f"connecting to catalog '{LOB_Catalog}' on {dataSource} "
-            f"(Integrated Security)")
+            f"(Integrated Security, via {odbcName})")
 
     rows: List[Dict[str, Any]] = []
     columns: List[str] = []
-    with pyodbc.connect(connectionString, timeout=TimeoutSeconds) as connection:
+    with odbc.connect(connectionString, timeout=TimeoutSeconds) as connection:
         cursor = connection.cursor()
         cursor.execute(SQL_Statement)
         if cursor.description:
@@ -151,4 +209,4 @@ def runSQLServerQuery(SQL_Statement: str, LOB_Catalog: str,
 
     return {"Rows": rows, "Columns": columns, "RowCount": len(rows),
             "LOB_Catalog": LOB_Catalog, "DataSource": dataSource,
-            "OutputCsvPath": written}
+            "OutputCsvPath": written, "DriverModule": odbcName}

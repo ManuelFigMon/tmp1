@@ -2606,3 +2606,121 @@ def test_adding_pptx_left_the_other_renderers_untouched(tmp_path):
     # And the Python twin still matches, which is the real guarantee.
     psPath, pyPath = _runBothEngines(tmp_path, "html")
     assert psPath.read_bytes() == pyPath.read_bytes()
+
+
+# --- the ODBC module fallback ------------------------------------------------
+
+def _fakeOdbc(name, rows=((1, "Investigation"),)):
+    """A module with the surface runSQLServerQuery uses. Returns: module."""
+    import types
+    class Cur:
+        description = [("PALSID",), ("RecordType",)]
+        def execute(self, sql): Cur.lastSql = sql
+        def fetchall(self): return list(rows)
+    class Conn:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def cursor(self): return Cur()
+    module = types.ModuleType(name)
+    module.connect = lambda connectString='', timeout=0, **k: Conn()
+    module.version = "test"
+    return module
+
+
+def test_pypyodbc_is_used_when_pyodbc_cannot_be_imported(monkeypatch):
+    """pyodbc installed but refusing to LOAD is not the same as missing.
+
+    On a managed Windows build pip installs pyodbc cleanly and Windows
+    still refuses the DLL -- "DLL load failed ... Access is denied", from
+    endpoint protection or AppLocker. Reinstalling does not help, so the
+    function falls back rather than dead-ending.
+    """
+    import importlib, src.py.runSQLServerQuery as module
+    importlib.reload(module)
+    real = __import__
+
+    def fakeImport(name, *args, **kwargs):
+        if name == "pyodbc":
+            raise ImportError("DLL load failed while importing pyodbc: "
+                              "Access is denied.")
+        if name == "pypyodbc":
+            return _fakeOdbc("pypyodbc")
+        return real(name, *args, **kwargs)
+
+    monkeypatch.setattr("builtins.__import__", fakeImport)
+    imported, name = module.importOdbcModule()
+    assert name == "pypyodbc"
+    assert imported.version == "test"
+
+
+def test_pyodbc_wins_when_both_are_available(monkeypatch):
+    """pypyodbc is the fallback, never the default: pyodbc is faster."""
+    import importlib, src.py.runSQLServerQuery as module
+    importlib.reload(module)
+    real = __import__
+
+    def fakeImport(name, *args, **kwargs):
+        if name in ("pyodbc", "pypyodbc"):
+            return _fakeOdbc(name)
+        return real(name, *args, **kwargs)
+
+    monkeypatch.setattr("builtins.__import__", fakeImport)
+    _, name = module.importOdbcModule()
+    assert name == "pyodbc"
+
+
+def test_both_import_failures_are_reported_not_just_the_last(monkeypatch):
+    """The two fail for different reasons, and the reason decides the fix."""
+    import importlib, src.py.runSQLServerQuery as module
+    importlib.reload(module)
+    real = __import__
+
+    def fakeImport(name, *args, **kwargs):
+        if name == "pyodbc":
+            raise ImportError("DLL load failed: Access is denied.")
+        if name == "pypyodbc":
+            raise ImportError("No module named 'pypyodbc'")
+        return real(name, *args, **kwargs)
+
+    monkeypatch.setattr("builtins.__import__", fakeImport)
+    with pytest.raises(ImportError) as caught:
+        module.importOdbcModule()
+    message = str(caught.value)
+    assert "Access is denied" in message, "the pyodbc reason was dropped"
+    assert "No module named 'pypyodbc'" in message, "the pypyodbc reason was dropped"
+    assert "pip install pypyodbc" in message
+    assert "runSQLServerQuery.ps1" in message
+
+
+def test_the_result_says_which_odbc_module_ran_the_query(monkeypatch):
+    """Training needs to see which one it got, not guess."""
+    import importlib, src.py.runSQLServerQuery as module
+    importlib.reload(module)
+    real = __import__
+
+    def fakeImport(name, *args, **kwargs):
+        if name == "pyodbc":
+            raise ImportError("DLL load failed: Access is denied.")
+        if name == "pypyodbc":
+            return _fakeOdbc("pypyodbc")
+        return real(name, *args, **kwargs)
+
+    monkeypatch.setattr("builtins.__import__", fakeImport)
+    result = module.runSQLServerQuery(
+        SQL_Statement="SELECT * FROM dbo.tblPALSList",
+        LOB_Catalog="DataMartDME", DataSource="host,1433",
+        Driver="ODBC Driver 17 for SQL Server")
+    assert result["DriverModule"] == "pypyodbc"
+    assert result["RowCount"] == 1
+    assert result["Columns"] == ["PALSID", "RecordType"]
+
+
+def test_the_driver_parameter_reaches_the_connection_string():
+    """ODBC Driver 17 must actually be what gets sent."""
+    from src.py.runSQLServerQuery import buildConnectionString
+    built = buildConnectionString("DataMartDME", "host,1433",
+                                  Driver="ODBC Driver 17 for SQL Server")
+    assert "DRIVER={ODBC Driver 17 for SQL Server};" in built
+    assert "DATABASE=DataMartDME;" in built
+    assert "Trusted_Connection=yes" in built
+    assert "PWD=" not in built and "UID=" not in built, "no credentials ever"
