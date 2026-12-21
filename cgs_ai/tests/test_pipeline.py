@@ -2814,3 +2814,58 @@ def test_the_frame_is_only_built_when_asked_for(monkeypatch):
         module.runSQLServerQuery(
             SQL_Statement="SELECT 1", LOB_Catalog="DataMartDME",
             DataSource="host,1433", AsDataFrame=True)
+
+
+def test_runsqlserverquery_runs_as_a_standalone_file(tmp_path):
+    """Copied out of the package, on its own, it must still work.
+
+    The first thing anyone does with one of these files is copy it next to
+    their own script and run it. That used to fail at import with
+    "ModuleNotFoundError: No module named 'src'", which says nothing about
+    what to do next, so the module now carries standard-library versions of
+    the three helpers it needs.
+    """
+    import shutil, subprocess, textwrap
+    lonely = tmp_path / "standalone"
+    lonely.mkdir()
+    shutil.copy(PY_DIR / "runSQLServerQuery.py", lonely / "mine.py")
+    assert not (lonely / "src").exists(), "the point is that src is absent"
+
+    script = lonely / "run.py"
+    script.write_text(textwrap.dedent('''
+        import sys, types
+        class Cur:
+            description = [("PALSID",), ("RecordType",)]
+            def execute(self, sql): pass
+            def fetchall(self): return [(1, "Investigation")]
+        class Conn:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def cursor(self): return Cur()
+        fake = types.ModuleType("pyodbc")
+        fake.connect = lambda connectString='', timeout=0, **k: Conn()
+        sys.modules["pyodbc"] = fake
+
+        import mine
+        assert mine.STANDALONE is True, "it should know it is standalone"
+        out = mine.runSQLServerQuery(
+            SQL_Statement="SELECT * FROM dbo.tblPALSList",
+            LOB_Catalog="DataMartDME", DataSource="host,1433",
+            OutputCsvPath="out.csv")
+        print(out["RowCount"], out["Columns"], out["OutputCsvPath"])
+    '''), encoding="utf-8")
+
+    result = subprocess.run([sys.executable, str(script)], cwd=str(lonely),
+                            capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "1 ['PALSID', 'RecordType']" in result.stdout
+    # The fallback CSV writer must really write a file.
+    assert (lonely / "out.csv").is_file()
+    assert "PALSID,RecordType" in (lonely / "out.csv").read_text()
+
+
+def test_the_package_helpers_win_when_the_package_is_present():
+    """Standalone mode is a fallback, never the default."""
+    import src.py.runSQLServerQuery as module
+    assert module.STANDALONE is False
+    assert module.logInfo.__module__ == "src.utils.logger"

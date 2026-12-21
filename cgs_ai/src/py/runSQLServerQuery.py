@@ -30,6 +30,21 @@
     written out in full under PREREQUISITES IN FULL, at the end of this
     header. Do both before running anything.
 
+  RUNNING IT STANDALONE:
+    This file works on its own. Copy it anywhere, add your call to the
+    bottom, and run it -- the three helpers it needs (a log line, a .env
+    lookup and a CSV writer) fall back to standard-library versions when
+    the cgs_ai package is not on the path. STANDALONE says which mode it
+    is in. In the package the real helpers win, so logging and .env keep
+    behaving as they do everywhere else in the toolkit.
+
+    If you keep the package, prefer importing instead of copying -- one
+    copy of the code means one place to fix it:
+
+        import sys
+        sys.path.insert(0, r"C:\path\to\cgs_ai")
+        from src.py.runSQLServerQuery import runSQLServerQuery
+
   Description:
     Python equivalent of this SAS pass-through block:
 
@@ -137,17 +152,91 @@
 
 from __future__ import annotations
 
+import csv
+import datetime as _dt
+import os
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 
+# --------------------------------------------------------------------- #
+# Helpers: the package's own where this file sits in the package, plain
+# standard-library equivalents where it does not.
+#
+# WHY. Copying this one file somewhere else and running it is the first
+# thing anyone does, and the package import then fails with
+# "ModuleNotFoundError: No module named 'src'", which says nothing about
+# what to do next. The three helpers are a timestamped log line, a .env
+# lookup and a CSV writer -- forty lines of standard library between them,
+# so the file carries its own rather than refusing to start.
+#
+# In the package the real ones win, so logging and .env keep working the
+# way every other function in the toolkit does.
+# --------------------------------------------------------------------- #
 _HERE = Path(__file__).resolve()
-if str(_HERE.parent.parent.parent) not in sys.path:
-    sys.path.insert(0, str(_HERE.parent.parent.parent))
+_PACKAGE_ROOT = _HERE.parent.parent.parent
+if (_PACKAGE_ROOT / "src" / "utils" / "logger.py").is_file():
+    if str(_PACKAGE_ROOT) not in sys.path:
+        sys.path.insert(0, str(_PACKAGE_ROOT))
 
-from src.utils.config import getConfig            # noqa: E402
-from src.utils.helpers import writeCsv            # noqa: E402
-from src.utils.logger import logInfo, logWarn     # noqa: E402
+try:
+    from src.utils.config import getConfig            # noqa: E402
+    from src.utils.helpers import writeCsv            # noqa: E402
+    from src.utils.logger import logInfo, logWarn     # noqa: E402
+    STANDALONE = False
+except ImportError:
+    STANDALONE = True
+
+    def _writeLog(level: str, message: str) -> None:
+        """Write one timestamped line to stderr, as the package's does."""
+        stamp = _dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        print(f"{stamp} {level:<7} {message}", file=sys.stderr, flush=True)
+
+    def logInfo(message: str) -> None:                # noqa: F811
+        """Log an INFO line. Parameters: message (str). Returns: None."""
+        _writeLog("INFO", message)
+
+    def logWarn(message: str) -> None:                # noqa: F811
+        """Log a WARNING line. Parameters: message (str). Returns: None."""
+        _writeLog("WARNING", message)
+
+    def getConfig(key: str, default: Optional[str] = None,
+                  required: bool = False) -> Optional[str]:   # noqa: F811
+        """Read one setting from the environment.
+
+        Parameters: key (str); default (str); required (bool).
+        Returns: the value, or `default`.
+        Raises: KeyError - required and absent. The message names the KEY
+                only, never a value, so nothing can leak into a log.
+
+        The package version also reads a project .env; standalone there is
+        no project, so this reads the environment alone. Every caller of
+        this function passes DataSource explicitly anyway.
+        """
+        value = os.environ.get(key, default)
+        if required and not value:
+            raise KeyError(f"Required configuration '{key}' is not set. "
+                           f"Export it as an environment variable, or pass "
+                           f"the value directly.")
+        return value
+
+    def writeCsv(rows: Sequence[Dict[str, Any]], columns: Sequence[str],
+                 outputPath: str) -> str:             # noqa: F811
+        """Write rows to CSV with the standard library alone.
+
+        Parameters: rows (sequence[dict]); columns (sequence[str]);
+                    outputPath (str).
+        Returns: the path written.
+        """
+        target = Path(outputPath)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with open(target, "w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(columns),
+                                    extrasaction="ignore")
+            writer.writeheader()
+            for row in rows:
+                writer.writerow({c: row.get(c, "") for c in columns})
+        return str(target)
 
 __version__ = "1.0beta"
 
