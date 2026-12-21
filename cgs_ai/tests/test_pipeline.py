@@ -2779,8 +2779,15 @@ def test_an_empty_result_still_has_its_columns():
     assert list(frame.columns) == ["PALSID", "RecordType", "DateOpened"]
 
 
-def test_the_frame_is_only_built_when_asked_for(monkeypatch):
-    """Default off, so the module still runs with no pandas installed."""
+def test_a_frame_is_built_by_default_and_skippable(monkeypatch):
+    """AsDataFrame defaults to TRUE, and False still works with no pandas.
+
+    The default was flipped on request: callers want the frame nearly
+    every time. That makes pandas a declared dependency of the DEFAULT
+    path, so what still has to hold is the escape hatch -- an extract that
+    only wants rows or a CSV must run on a machine with no pandas at all,
+    which is the case on a locked-down box where pip is a negotiation.
+    """
     import importlib, types, src.py.runSQLServerQuery as module
     importlib.reload(module)
     real = __import__
@@ -2794,7 +2801,7 @@ def test_the_frame_is_only_built_when_asked_for(monkeypatch):
         def __exit__(self, *a): return False
         def cursor(self): return Cur()
 
-    def fakeImport(name, *args, **kwargs):
+    def noPandas(name, *args, **kwargs):
         if name == "pyodbc":
             fake = types.ModuleType("pyodbc")
             fake.connect = lambda connectString='', timeout=0, **k: Conn()
@@ -2803,17 +2810,30 @@ def test_the_frame_is_only_built_when_asked_for(monkeypatch):
             raise ImportError("No module named 'pandas'")
         return real(name, *args, **kwargs)
 
-    monkeypatch.setattr("builtins.__import__", fakeImport)
+    monkeypatch.setattr("builtins.__import__", noPandas)
+
+    # Default path asks for a frame, so with no pandas it must say so
+    # clearly rather than return a silent None.
+    with pytest.raises(ImportError, match="pip install pandas"):
+        module.runSQLServerQuery(SQL_Statement="SELECT 1",
+                                 LOB_Catalog="DataMartDME",
+                                 DataSource="host,1433")
+
+    # The escape hatch: no pandas needed, and still a full result.
     result = module.runSQLServerQuery(
         SQL_Statement="SELECT 1", LOB_Catalog="DataMartDME",
-        DataSource="host,1433")
+        DataSource="host,1433", AsDataFrame=False)
     assert result["DataFrame"] is None
     assert result["RowCount"] == 1
+    assert result["Rows"] == [{"PALSID": 1}]
 
-    with pytest.raises(ImportError, match="pip install pandas"):
-        module.runSQLServerQuery(
-            SQL_Statement="SELECT 1", LOB_Catalog="DataMartDME",
-            DataSource="host,1433", AsDataFrame=True)
+
+def test_the_default_really_is_true():
+    """Pinned against the signature, so a silent revert is caught."""
+    import inspect
+    from src.py.runSQLServerQuery import runSQLServerQuery
+    default = inspect.signature(runSQLServerQuery).parameters["AsDataFrame"].default
+    assert default is True
 
 
 def test_runsqlserverquery_runs_as_a_standalone_file(tmp_path):

@@ -9,6 +9,11 @@ r"""
   Last Modified : 2026-12-21
 
   Dependencies:
+    pandas, for the DataFrame the function returns by default. It is
+    imported lazily and ONLY when a frame is wanted, so a caller that
+    passes AsDataFrame=False still runs on a machine without it -- see
+    sample 2 in the Example section.
+
     pyodbc OR pypyodbc, imported lazily, in that order. Either works: they
     implement the same DB-API surface, and this module uses only connect()
     with a timeout, the connection as a context manager, and the standard
@@ -31,19 +36,8 @@ r"""
     header. Do both before running anything.
 
   RUNNING IT STANDALONE:
-    This file works on its own. Copy it anywhere, add your call to the
-    bottom, and run it -- the three helpers it needs (a log line, a .env
-    lookup and a CSV writer) fall back to standard-library versions when
-    the cgs_ai package is not on the path. STANDALONE says which mode it
-    is in. In the package the real helpers win, so logging and .env keep
-    behaving as they do everywhere else in the toolkit.
-
-    If you keep the package, prefer importing instead of copying -- one
-    copy of the code means one place to fix it:
-
-        import sys
-        sys.path.insert(0, r"C:\path\to\cgs_ai")
-        from src.py.runSQLServerQuery import runSQLServerQuery
+    This file works on its own, copied anywhere. See RUNNING IT STANDALONE
+    IN FULL at the end of this header.
 
   Description:
     Python equivalent of this SAS pass-through block:
@@ -78,12 +72,29 @@ r"""
                                      step 2. Default "ODBC Driver 18 for
                                      SQL Server".
     TimeoutSeconds (optional, int) - query timeout; default 300.
-    AsDataFrame    (optional, bool)- also return a pandas DataFrame under
-                                     the DataFrame key. Default False, so
-                                     pandas stays optional.
+    AsDataFrame    (optional, bool)- build a pandas DataFrame and return
+                                     it under the DataFrame key. DEFAULT
+                                     TRUE. Pass False for a rows-only or
+                                     CSV-only extract: that path needs no
+                                     pandas, and it skips the copy a frame
+                                     makes of the whole result set, which
+                                     is worth having on a large SELECT *.
 
-  Example:
-      from src.py.runSQLServerQuery import runSQLServerQuery
+  Example 1 -- a pandas DataFrame (the default; needs pandas):
+
+      result = runSQLServerQuery(
+          SQL_Statement="SELECT * FROM dbo.tblPALSList "
+                        "WHERE RecordType IN ('Investigation') "
+                        "AND DateOpened > '2026-01-01'",
+          LOB_Catalog="DataMartDME",
+          DataSource="A70TPCGSDATA011.A70ADMED.COM,1433",
+          Driver="ODBC Driver 17 for SQL Server")
+
+      df = result["DataFrame"]
+      print(result["RowCount"], "rows via", result["DriverModule"])
+      print(df.head(10).to_string(index=False))
+
+  Example 2 -- a CSV, and no pandas anywhere:
 
       result = runSQLServerQuery(
           SQL_Statement="SELECT * FROM dbo.tblPALSList "
@@ -92,10 +103,27 @@ r"""
           LOB_Catalog="DataMartDME",
           DataSource="A70TPCGSDATA011.A70ADMED.COM,1433",
           Driver="ODBC Driver 17 for SQL Server",
-          AsDataFrame=True)
+          AsDataFrame=False,
+          OutputCsvPath=r"C:\code\python\out\pals.csv")
 
-      df = result["DataFrame"]
-      print(result["RowCount"], "rows via", result["DriverModule"])
+      print(result["RowCount"], "rows ->", result["OutputCsvPath"])
+      for row in result["Rows"][:5]:      # plain dicts, no pandas
+          print(row)
+  RUNNING IT STANDALONE IN FULL:
+    This file works on its own. Copy it anywhere, add your call to the
+    bottom, and run it -- the three helpers it needs (a log line, a .env
+    lookup and a CSV writer) fall back to standard-library versions when
+    the cgs_ai package is not on the path. STANDALONE says which mode it
+    is in. In the package the real helpers win, so logging and .env keep
+    behaving as they do everywhere else in the toolkit.
+
+    If you keep the package, prefer importing instead of copying -- one
+    copy of the code means one place to fix it:
+
+        import sys
+        sys.path.insert(0, r"C:\path\to\cgs_ai")
+        from src.py.runSQLServerQuery import runSQLServerQuery
+
   PREREQUISITES IN FULL -- do these two before running anything:
 
     1. INSTALL THE PYTHON PACKAGE
@@ -346,7 +374,7 @@ def runSQLServerQuery(SQL_Statement: str, LOB_Catalog: str,
                       OutputCsvPath: Optional[str] = None,
                       Driver: str = DEFAULT_ODBC_DRIVER,
                       TimeoutSeconds: int = 300,
-                      AsDataFrame: bool = False) -> Dict[str, Any]:
+                      AsDataFrame: bool = True) -> Dict[str, Any]:
     """Execute a SQL Server query and return its rows.
 
     Parameters:
@@ -358,10 +386,12 @@ def runSQLServerQuery(SQL_Statement: str, LOB_Catalog: str,
         OutputCsvPath (str)  - optional CSV to also write the rows to.
         Driver (str)         - ODBC driver name.
         TimeoutSeconds (int) - query timeout.
-        AsDataFrame (bool)   - also return the rows as a pandas DataFrame
-                               under the key DataFrame. Default False, so
-                               the function still imports and runs with no
-                               pandas installed.
+        AsDataFrame (bool)   - build a pandas DataFrame and return it
+                               under the key DataFrame. DEFAULT TRUE.
+                               Pass False for a rows-only or CSV-only
+                               extract: that path needs no pandas and
+                               skips the copy a frame makes of the whole
+                               result set.
     Returns:
         dict with Rows (list[dict]), Columns (list[str]), RowCount,
         LOB_Catalog, DataSource, OutputCsvPath, DriverModule (which of
