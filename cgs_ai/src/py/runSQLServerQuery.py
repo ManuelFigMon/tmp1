@@ -1,4 +1,4 @@
-"""
+r"""
 =====================================================================
   Program Name  : runSQLServerQuery.py
   Author        : Manuel Figallo
