@@ -64,7 +64,7 @@ CODE_STEPS: List[Dict[str, str]] = [
         "number": "2",
         "title": "Load the csv data",
         "code": ('import csv\n'
-                 'with open(SHARE + r"\\data\\synthetic_medicare_claims.csv",\n'
+                 'with open(SHARE + r"\\data\\synthetic_medicare_claims_202.csv",\n'
                  "          newline='', encoding='utf-8-sig') as f:\n"
                  "    rows = list(csv.DictReader(f))\n"
                  "print(len(rows), 'rows x', len(rows[0]), 'columns')"),
@@ -75,7 +75,7 @@ CODE_STEPS: List[Dict[str, str]] = [
         "number": "3",
         "title": "Turn the csv into a formatted Excel file",
         "code": ("result = cgs_ai.formatCSV(\n"
-                 '    InputCsvPath=SHARE + r"\\data\\synthetic_medicare_claims.csv",\n'
+                 '    InputCsvPath=SHARE + r"\\data\\synthetic_medicare_claims_202.csv",\n'
                  '    OutputExcelPath=SHARE + r"\\data\\claims_report.xlsx",\n'
                  "    FormatType='corporatev2',\n"
                  "    SheetName='CMS Synthetic Data',\n"

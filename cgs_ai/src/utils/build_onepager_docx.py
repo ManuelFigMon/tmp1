@@ -95,7 +95,7 @@ def buildBody() -> str:
                       style="Heading3", spaceAfter=30))
     parts.append(para(
         "import pandas as pd\n"
-        'CSV = SHARE + r"\\data\\synthetic_medicare_claims.csv"\n'
+        'CSV = SHARE + r"\\data\\synthetic_medicare_claims_202.csv"\n'
         "df = pd.read_csv(CSV)\n"
         "print(df.shape)",
         style="Code", size=8, mono=True, spaceAfter=80))

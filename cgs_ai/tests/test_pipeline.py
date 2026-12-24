@@ -3362,3 +3362,125 @@ def test_the_generators_read_the_root_instead_of_spelling_it_out(monkeypatch):
         module = importlib.reload(importlib.import_module(name))
         assert getattr(module, attribute) == r"\\PROOF\share\cgs_ai", \
             f"{name}.{attribute} did not follow the config"
+
+
+def test_the_claims_csv_the_pipelines_name_actually_exists():
+    """The synthetic claims CSV the pipelines read must really be there.
+
+    data/ briefly held the same 100-row file twice -- synthetic_medicare_
+    claims.csv and synthetic_medicare_claims_202.csv, byte-identical. The
+    duplicate was removed and the eleven references repointed; this is what
+    stops them drifting apart again.
+
+    Scoped to the synthetic claims file by name, deliberately. A sweep of
+    every "data/*.csv" string in the tree also picks up OUTPUT paths the
+    toolkit writes -- scan.csv, errors.csv -- which must NOT exist, and the
+    Snowflake stage URI, which is remote. Guarding the one input file that
+    the teaching pipelines actually load is the useful assertion.
+    """
+    import re
+    data = ROOT / "data"
+    present = sorted(path.name for path in data.glob("synthetic_medicare_claims*.csv"))
+    assert present == ["synthetic_medicare_claims_202.csv"], (
+        f"data/ should hold exactly one synthetic claims CSV, found {present}")
+
+    referenced = set()
+    for path in ROOT.rglob("*"):
+        if (not path.is_file()
+                or path.suffix.lower() not in {".py", ".md", ".sas", ".ps1"}
+                or "__pycache__" in path.parts):
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for match in re.finditer(
+                r"[\\/]{1,2}data[\\/]{1,2}(synthetic_medicare_claims[A-Za-z0-9_]*\.csv)",
+                text):
+            # Skip the Snowflake stage URI (".../versions/head/data/..."),
+            # which is a REMOTE path and names a file that is not and should
+            # not be in this repository.
+            lead = text[max(0, match.start() - 24):match.start()]
+            if "head" in lead or "snow:" in lead:
+                continue
+            referenced.add(match.group(1))
+    assert referenced, "the pipelines no longer reference the claims CSV at all"
+    missing = [name for name in sorted(referenced)
+               if not (data / name).is_file()]
+    assert not missing, (
+        f"referenced under data/ but not present: {missing}; data/ holds {present}")
+
+
+# --- packaging ---------------------------------------------------------------
+
+def test_the_packaging_config_points_at_files_that_exist():
+    """Every path in pyproject.toml must resolve, and resolve from src/py.
+
+    Three things were wrong here and each fails only at BUILD time, which is
+    not something the suite would otherwise reach:
+      - readme was "../../README.md". Hatchling refuses a readme outside the
+        project directory, so no wheel could be built at all.
+      - packages was "src/cgs_ai", a path that has never existed in this
+        repository.
+      - the console script named cgs_ai.regulations, which the lite package
+        does not contain, so the script installed and then died with
+        ModuleNotFoundError.
+    """
+    try:
+        import tomllib
+    except ModuleNotFoundError:                   # Python 3.9-3.10
+        tomllib = pytest.importorskip("tomli")
+
+    projectDir = ROOT / "src" / "py"
+    config = tomllib.loads((projectDir / "pyproject.toml").read_text(encoding="utf-8"))
+
+    readme = config["project"]["readme"]
+    assert not readme.startswith(".."), \
+        "a readme outside the project directory makes the wheel unbuildable"
+    assert (projectDir / readme).is_file(), f"readme {readme} is missing"
+
+    wheel = config["tool"]["hatch"]["build"]["targets"]["wheel"]
+    for package in wheel["packages"]:
+        assert (projectDir / package).is_dir(), \
+            f"wheel packages names {package}, which is not a folder"
+
+    for source, destination in wheel["force-include"].items():
+        assert (projectDir / source).is_file(), \
+            f"force-include names {source}, which is not a file"
+        assert destination.startswith("cgs_ai/"), \
+            f"{destination} does not land inside the importable package"
+
+
+def test_every_console_script_resolves_inside_the_wheel():
+    """A script that cannot import its module is worse than no script.
+
+    Checked against what the wheel ACTUALLY contains -- the lite package
+    plus whatever force-include adds -- not against the source tree, where
+    regulations.py sits beside the package rather than inside it.
+    """
+    try:
+        import tomllib
+    except ModuleNotFoundError:
+        tomllib = pytest.importorskip("tomli")
+
+    projectDir = ROOT / "src" / "py"
+    config = tomllib.loads((projectDir / "pyproject.toml").read_text(encoding="utf-8"))
+    wheel = config["tool"]["hatch"]["build"]["targets"]["wheel"]
+
+    shipped = set()
+    for package in wheel["packages"]:
+        name = Path(package).name
+        for module in (projectDir / package).glob("*.py"):
+            stem = "" if module.stem == "__init__" else f".{module.stem}"
+            shipped.add(f"{name}{stem}")
+    for destination in wheel["force-include"].values():
+        shipped.add(destination[:-3].replace("/", "."))
+
+    for script, target in config["project"].get("scripts", {}).items():
+        module, _, function = target.partition(":")
+        assert module in shipped, (
+            f"console script {script} imports {module}, which the wheel does "
+            f"not contain; it ships {sorted(shipped)}")
+        # And the named entry point must actually be there.
+        source = next(p for p in projectDir.rglob("*.py")
+                      if p.stem == module.rsplit(".", 1)[-1]
+                      or (module.endswith(p.parent.name) and p.stem == "__init__"))
+        assert re.search(rf"^def {re.escape(function)}\(", source.read_text(encoding="utf-8"),
+                         re.M), f"{target} names {function}, which is not defined"

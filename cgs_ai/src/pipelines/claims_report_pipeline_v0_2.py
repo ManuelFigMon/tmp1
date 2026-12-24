@@ -33,7 +33,7 @@ print(functions)
 # STEP 2. Load the csv data into python
 # csv is built into Python, so there is nothing to install.
 import csv
-with open(SHARE + r"\data\synthetic_medicare_claims.csv", newline='',
+with open(SHARE + r"\data\synthetic_medicare_claims_202.csv", newline='',
           encoding='utf-8-sig') as f:
     rows = list(csv.DictReader(f))
 print(len(rows), 'rows x', len(rows[0]), 'columns')
@@ -41,7 +41,7 @@ print(len(rows), 'rows x', len(rows[0]), 'columns')
 
 # STEP 3. Update the csv into an Excel file with ODS like formatting
 result = cgs_ai.formatCSV(
-    InputCsvPath=SHARE + r"\data\synthetic_medicare_claims.csv",
+    InputCsvPath=SHARE + r"\data\synthetic_medicare_claims_202.csv",
     OutputExcelPath=SHARE + r"\data\synthetic_medicare_claims_corporate.xlsx",
     FormatType='corporatev2',
     SheetName='CMS Synthetic Data',

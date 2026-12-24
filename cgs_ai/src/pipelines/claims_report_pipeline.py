@@ -46,7 +46,7 @@ __version__ = "1.0beta"
 SHARE = r"\\A70admed.com\r1\CGS\DEPTS\Nashville\GSIT\7_DataAnalytics\007_DataMart\DMW\UNIT\code\cgs_ai"
 
 LITE_PACKAGE = rf"{SHARE}\src\py\lite\cgs_ai\__init__.py"
-CLAIMS_CSV = rf"{SHARE}\data\synthetic_medicare_claims.csv"
+CLAIMS_CSV = rf"{SHARE}\data\synthetic_medicare_claims_202.csv"
 OUTPUT_XLSX = rf"{SHARE}\data\synthetic_medicare_claims_corporate.xlsx"
 
 SHEET_NAME = "CMS Synthetic Data"

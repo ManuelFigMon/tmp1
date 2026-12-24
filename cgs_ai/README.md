@@ -78,7 +78,7 @@ imported, the lite build steps aside rather than shadowing it.
 
 `src/pipelines/claims_report_pipeline.py` runs the four steps end to end
 (import → load → format → notify) against
-`data/synthetic_medicare_claims.csv`. The end-user instructions are in
+`data/synthetic_medicare_claims_202.csv`. The end-user instructions are in
 [`docs/cgs_ai_Lite_Pipeline_OnePager.docx`](docs/cgs_ai_Lite_Pipeline_OnePager.docx).
 
 ## Dependencies

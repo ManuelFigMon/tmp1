@@ -60,14 +60,14 @@ print('cgs_ai version', cgs_ai.__version__)
 
 # STEP 2. Load the csv data
 import csv
-with open(SHARE + r"\data\synthetic_medicare_claims.csv",
+with open(SHARE + r"\data\synthetic_medicare_claims_202.csv",
           newline='', encoding='utf-8-sig') as f:
     rows = list(csv.DictReader(f))
 print(len(rows), 'rows x', len(rows[0]), 'columns')
 
 # STEP 3. Turn the csv into a formatted Excel file
 result = cgs_ai.formatCSV(
-    InputCsvPath=SHARE + r"\data\synthetic_medicare_claims.csv",
+    InputCsvPath=SHARE + r"\data\synthetic_medicare_claims_202.csv",
     OutputExcelPath=SHARE + r"\data\claims_report.xlsx",
     FormatType='corporatev2',
     SheetName='CMS Synthetic Data',
