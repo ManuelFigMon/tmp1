@@ -1,0 +1,4536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cgs_ai -- Component Reference v1.0beta</title>
+
+<!--
+=====================================================================
+  cgs_ai COMPONENT REFERENCE
+  GENERATED FILE -- DO NOT EDIT BY HAND.
+
+  Built by src/utils/build_component_docs.py from the source headers in
+  src/ps, src/py and src/sas. Re-run that script after changing src/ and
+  this page is current again; edits made here are lost on the next build.
+
+  OFFLINE BY DESIGN. AG Grid is loaded from scripts/ and styles/ beside
+  this file, never from a CDN, so the page works on a share with no
+  outbound internet access. Keep those folders with the .html when you
+  copy it anywhere.
+=====================================================================
+-->
+
+<link rel="stylesheet" href="styles/ag-grid.css">
+<link rel="stylesheet" href="styles/ag-theme-alpine.css">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f0f0f0; font-size: 11px; color: #222;
+    display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+}
+.header {
+    background: #4a7ba7; color: #fff; padding: 15px 20px;
+    border-bottom: 2px solid #3a6b97; position: relative; flex-shrink: 0;
+}
+.header h1 { font-size: 16px; font-weight: 600; }
+.header p  { font-size: 11px; opacity: .95; margin-top: 3px; }
+.top-nav { position: absolute; top: 15px; right: 20px; }
+.top-nav a {
+    color: #fff; text-decoration: none; font-size: 11px; font-weight: 600;
+    margin-left: 14px; opacity: .95;
+}
+.top-nav a:hover { text-decoration: underline; }
+
+.toolbar {
+    display: flex; gap: 8px; align-items: center; padding: 8px 16px;
+    background: #fff; border-bottom: 1px solid #d0d7de; flex-shrink: 0;
+}
+.btn {
+    padding: 5px 12px; font-size: 11px; font-weight: 600; border: 1px solid #c0c7cf;
+    border-radius: 3px; background: #fff; color: #333; cursor: pointer;
+    font-family: inherit;
+}
+.btn:hover { background: #f3f6f9; }
+.btn-primary { background: #4a7ba7; border-color: #3a6b97; color: #fff; }
+.btn-primary:hover { background: #3a6b97; }
+#quickSearch {
+    flex: 1 1 auto; max-width: 420px; padding: 5px 9px; font-size: 11px;
+    border: 1px solid #c0c7cf; border-radius: 3px; font-family: inherit;
+    outline: none;
+}
+#quickSearch:focus { border-color: #4a7ba7; }
+
+.info-bar {
+    display: flex; gap: 6px; flex-wrap: wrap; padding: 6px 16px;
+    background: #f7f9fb; border-bottom: 1px solid #e3e8ee; flex-shrink: 0;
+}
+.pill {
+    background: #fff; border: 1px solid #dde3ea; border-radius: 10px;
+    padding: 2px 9px; font-size: 10px; color: #556;
+}
+.pill strong { color: #222; }
+
+.tab-bar {
+    display: flex; gap: 2px; padding: 0 16px; background: #eef2f6;
+    border-bottom: 1px solid #d0d7de; flex-shrink: 0;
+}
+.tab-btn {
+    padding: 7px 14px; font-size: 11px; font-weight: 600; border: none;
+    background: transparent; color: #556; cursor: pointer;
+    border-bottom: 2px solid transparent; font-family: inherit;
+}
+.tab-btn:hover  { color: #222; }
+.tab-btn.active { color: #4a7ba7; background: #fff; border-bottom-color: #4a7ba7; }
+
+.panel-host { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.panel { display: none; flex: 1 1 auto; min-height: 0; overflow: auto; padding: 12px 16px; }
+.panel.active { display: flex; flex-direction: column; }
+.grid-host { flex: 1 1 auto; min-height: 320px; width: 100%; }
+
+.cell-code {
+    font-family: 'Consolas', 'Courier New', monospace; font-size: 11px;
+    color: #0b5394;
+}
+.kind-tag {
+    display: inline-block; padding: 1px 6px; border-radius: 3px;
+    font-size: 9px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .3px;
+}
+.kind-module   { background: #e8f0fe; color: #1a53a8; }
+.kind-script   { background: #e8f0fe; color: #1a53a8; }
+.kind-macro    { background: #e8f0fe; color: #1a53a8; }
+.kind-function { background: #eef2f6; color: #55606c; }
+
+.doc { max-width: 1000px; line-height: 1.65; }
+.doc h2 { font-size: 14px; color: #2d5a8a; margin: 18px 0 8px; }
+.doc h2:first-child { margin-top: 0; }
+.doc h3 { font-size: 12px; color: #333; margin: 14px 0 6px; }
+.doc p, .doc li { font-size: 11px; margin-bottom: 7px; }
+.doc ul { margin-left: 18px; }
+.doc code {
+    font-family: 'Consolas','Courier New',monospace; background: #eef2f6;
+    padding: 1px 5px; border-radius: 3px; color: #0b5394;
+}
+.doc pre {
+    background: #1e1e1e; color: #d4d4d4; padding: 10px 12px; border-radius: 4px;
+    font-family: 'Consolas','Courier New',monospace; font-size: 11px;
+    overflow-x: auto; margin-bottom: 10px; line-height: 1.5;
+}
+.doc table { border-collapse: collapse; margin-bottom: 12px; }
+.doc th, .doc td {
+    border: 1px solid #dde3ea; padding: 5px 9px; font-size: 11px; text-align: left;
+}
+.doc th { background: #eef2f6; font-weight: 600; }
+.stat-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.stat {
+    background: #fff; border: 1px solid #dde3ea; border-radius: 4px;
+    padding: 10px 16px; min-width: 120px;
+}
+.stat .n { font-size: 20px; font-weight: 700; color: #4a7ba7; }
+.stat .l { font-size: 10px; color: #667; text-transform: uppercase; letter-spacing: .4px; }
+.note {
+    background: #fff8e6; border-left: 3px solid #e0a800; padding: 9px 12px;
+    margin-bottom: 12px; font-size: 11px;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>cgs_ai &mdash; Component Reference</h1>
+    <p>PowerShell scripts, Python modules and SAS macros available to CGS
+       Administrators &middot; generated 2026-12-24 &middot; v1.0beta</p>
+    <div class="top-nav">
+        <a href="#" id="navAbout">About</a>
+        <a href="#" id="navHelp">Help</a>
+    </div>
+</div>
+
+<div class="toolbar">
+    <input type="search" id="quickSearch"
+           placeholder="Quick search across all columns on the active tab&hellip;">
+    <button class="btn" id="clearFiltersBtn">Clear Filters</button>
+    <button class="btn" id="autoSizeBtn">Auto-Size</button>
+    <button class="btn" id="expandBtn">Expand Descriptions</button>
+    <button class="btn btn-primary" id="exportBtn">Export CSV</button>
+</div>
+
+<div class="info-bar">
+    <span class="pill">Tab: <strong id="infoTab">Overview</strong></span>
+    <span class="pill">Components: <strong id="infoRows">0</strong></span>
+    <span class="pill">Showing: <strong id="infoFiltered">0</strong></span>
+    <span class="pill">PowerShell: <strong id="infoPs">0</strong></span>
+    <span class="pill">Python: <strong id="infoPy">0</strong></span>
+    <span class="pill">SAS: <strong id="infoSas">0</strong></span>
+</div>
+
+<div class="tab-bar">
+    <button class="tab-btn active" data-panel="overviewPanel">Overview</button>
+    <button class="tab-btn" data-panel="psPanel"  data-grid="ps">PowerShell Scripts</button>
+    <button class="tab-btn" data-panel="pyPanel"  data-grid="py">Python Modules</button>
+    <button class="tab-btn" data-panel="sasPanel" data-grid="sas">SAS Macros</button>
+    <button class="tab-btn" data-panel="allPanel" data-grid="all">All Components</button>
+    <button class="tab-btn" data-panel="helpPanel">How to Use</button>
+</div>
+
+<div class="panel-host">
+
+  <div class="panel active" id="overviewPanel">
+    <div class="doc">
+      <div class="stat-row">
+        <div class="stat"><div class="n" id="statPs">0</div><div class="l">PowerShell</div></div>
+        <div class="stat"><div class="n" id="statPy">0</div><div class="l">Python</div></div>
+        <div class="stat"><div class="n" id="statSas">0</div><div class="l">SAS</div></div>
+        <div class="stat"><div class="n" id="statAll">0</div><div class="l">Total</div></div>
+      </div>
+
+      <h2>What this page is</h2>
+      <p>A browsable index of every component in the <code>cgs_ai</code>
+         toolkit, in the three languages it ships in. Each tab holds a
+         sortable, filterable table with the <strong>name</strong>, the
+         <strong>usage</strong> (the real call signature) and a
+         <strong>description</strong> of what the component does.</p>
+
+      <div class="note">
+        <strong>Generated file.</strong> This page is built from the source
+        headers by <code>src/utils/build_component_docs.py</code>. Do not
+        edit it by hand &mdash; re-run that script after changing
+        <code>src/</code> instead. A component table maintained by hand goes
+        stale the first time someone adds a function, and a stale API list
+        is worse than none: it sends people looking for something that moved.
+      </div>
+
+      <h2>The three languages, and when to use which</h2>
+      <table>
+        <tr><th>Language</th><th>Where it runs</th><th>Reach for it when</th></tr>
+        <tr><td><strong>SAS</strong></td>
+            <td>Inside an existing SAS session or Enterprise Guide flow</td>
+            <td>You are already in SAS. The macros are thin wrappers that
+                launch the PowerShell or Python implementation, so you get
+                the same behaviour without leaving your program.</td></tr>
+        <tr><td><strong>PowerShell</strong></td>
+            <td>Any Windows machine, no install</td>
+            <td>Nothing is installed and nothing may be. Every script runs
+                on stock Windows PowerShell 5.1.</td></tr>
+        <tr><td><strong>Python</strong></td>
+            <td>Anywhere Python 3.9+ is available</td>
+            <td>You want the richest version, or you are composing steps in a
+                notebook or a pipeline.</td></tr>
+      </table>
+
+      <h2>Reading the tables</h2>
+      <ul>
+        <li><strong>Kind</strong> separates an entry point from a helper.
+            <span class="kind-tag kind-module">module</span>
+            <span class="kind-tag kind-script">script</span>
+            <span class="kind-tag kind-macro">macro</span>
+            are the things you call;
+            <span class="kind-tag kind-function">function</span>
+            entries are the pieces they are built from, listed so the page
+            is a complete index rather than a summary.</li>
+        <li><strong>Usage</strong> is taken from the actual signature in the
+            source, not from prose, so it cannot drift from the code.</li>
+        <li><strong>File</strong> is where to look when the description is
+            not enough. Every source file carries a fuller header than fits
+            in a table cell.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel" id="psPanel"><div class="grid-host" id="gridPs"></div></div>
+  <div class="panel" id="pyPanel"><div class="grid-host" id="gridPy"></div></div>
+  <div class="panel" id="sasPanel"><div class="grid-host" id="gridSas"></div></div>
+  <div class="panel" id="allPanel"><div class="grid-host" id="gridAll"></div></div>
+
+  <div class="panel" id="helpPanel">
+    <div class="doc">
+      <h2>How to use the components</h2>
+
+      <h3>From SAS</h3>
+      <p>Include the macro library once, then call the wrapper. The macros
+         shell out to PowerShell by default; pass <code>engine=py</code> for
+         the Python implementation.</p>
+      <pre>%include "&lt;root&gt;\src\sas\cgsCore.sas";
+%include "&lt;root&gt;\src\sas\cgsFunctions.sas";
+
+%scanFileSystem(input_folder_root=%str(\\server\logs),
+                extract_keyword=%str(real time;cpu time),
+                output_file_path=%str(C:\temp\scan.csv),
+                engine=ps);</pre>
+      <p><strong>SAS must be running with XCMD</strong> for any wrapper that
+         launches an engine. Without it the macro stops and says so rather
+         than failing quietly.</p>
+
+      <h3>From PowerShell</h3>
+      <p>Each script is self-contained and takes its parameters on the
+         command line. No module needs installing.</p>
+      <pre>.\scanFileSystem.ps1 -input_folder_root "\\server\logs" `
+                     -extract_keyword "real time;cpu time" `
+                     -output_file_path "C:\temp\scan.csv"</pre>
+
+      <h3>From Python</h3>
+      <p>Import the function, or drive it from the CLI dispatcher.</p>
+      <pre>from src.py.scanFileSystem import scanFileSystem
+result = scanFileSystem(input_folder_root=[r"\\server\logs"],
+                        extract_keyword=["real time"],
+                        output_file_path=r"C:\temp\scan.csv")
+
+# or, from a terminal:
+python src\py\main.py scanFileSystem --input-folder-root "\\server\logs" ^
+    --extract-keyword "real time"</pre>
+
+      <h3>Two conventions worth knowing</h3>
+      <ul>
+        <li><strong>Lists are semicolon-delimited</strong>, never comma, on
+            every command line in all three languages. A comma is legal
+            inside an email display name and inside a Windows path, so
+            splitting on it breaks real values.</li>
+        <li><strong>Flag spelling differs by engine.</strong> PowerShell
+            takes <code>-under_scored</code> names; Python takes
+            <code>--hyphen-ated</code> ones. The SAS wrappers handle this
+            for you, which is why they branch on <code>engine=</code>.</li>
+      </ul>
+
+      <h3>Where the package lives</h3>
+      <p>The share path is held in one place,
+         <code>src/config/paths.ini</code>. Everything else derives from it,
+         so moving the package is a single edit rather than a
+         search-and-replace. Check what is currently resolved with:</p>
+      <pre>python src\config\paths.py</pre>
+    </div>
+  </div>
+
+</div>
+
+<script src="scripts/ag-grid-community.min.js"></script>
+<script>
+/* ===================================================================
+   DATA -- emitted by build_component_docs.py from the source headers.
+   =================================================================== */
+const COMPONENTS = {
+ "ps": [
+  {
+   "Name": "Get-CgsUtilsBanner",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Get-CgsUtilsBanner",
+   "Description": "One line describing the cgsUtils.ps1 that actually loaded.",
+   "Parameters": ""
+  },
+  {
+   "Name": "Get-ProjectRoot",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Get-ProjectRoot",
+   "Description": "Return the cgs_ai project root (folder holding __init__.py).",
+   "Parameters": ""
+  },
+  {
+   "Name": "Import-DotEnv",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Import-DotEnv -EnvPath <value>",
+   "Description": "Read the project .env into a hashtable.",
+   "Parameters": "EnvPath"
+  },
+  {
+   "Name": "Get-CgsConfig",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Get-CgsConfig -Key <value> -Default <value> -Required <value>",
+   "Description": "Fetch one configuration value from .env / environment.",
+   "Parameters": "Key, Default, Required"
+  },
+  {
+   "Name": "Write-CgsLog",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Write-CgsLog -Level <value> -Message <value>",
+   "Description": "Write a timestamped line, matching the Python log format.",
+   "Parameters": "Level, Message"
+  },
+  {
+   "Name": "Write-CgsInfo",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Write-CgsInfo -Message <value>",
+   "Description": "Internal helper.",
+   "Parameters": "Message"
+  },
+  {
+   "Name": "Write-CgsWarn",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Write-CgsWarn -Message <value>",
+   "Description": "Internal helper.",
+   "Parameters": "Message"
+  },
+  {
+   "Name": "Write-CgsError",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Write-CgsError -Message <value>",
+   "Description": "Internal helper.",
+   "Parameters": "Message"
+  },
+  {
+   "Name": "ConvertTo-CgsList",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "ConvertTo-CgsList -Value <value>",
+   "Description": "Normalize a list parameter to a string array.",
+   "Parameters": "Value"
+  },
+  {
+   "Name": "ConvertTo-CgsBool",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "ConvertTo-CgsBool -Value <value>",
+   "Description": "Parse a boolean-ish string.",
+   "Parameters": "Value"
+  },
+  {
+   "Name": "Format-CgsCell",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Format-CgsCell -Value <value>",
+   "Description": "Render a value the way Python's csv writer does.",
+   "Parameters": "Value"
+  },
+  {
+   "Name": "ConvertTo-CgsCsvField",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "ConvertTo-CgsCsvField -Value <value>",
+   "Description": "Minimal CSV quoting matching Python's csv module defaults.",
+   "Parameters": "Value"
+  },
+  {
+   "Name": "Test-CgsWritable",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Test-CgsWritable -Target <value>",
+   "Description": "Probe whether a path can be opened for writing.",
+   "Parameters": "Target"
+  },
+  {
+   "Name": "Resolve-CgsWritableTarget",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Resolve-CgsWritableTarget -Target <value>",
+   "Description": "Return a path the caller can actually write to.",
+   "Parameters": "Target"
+  },
+  {
+   "Name": "Assert-CgsWritable",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Assert-CgsWritable -Target <value>",
+   "Description": "Backward-compatible shim for callers written before the split.",
+   "Parameters": "Target"
+  },
+  {
+   "Name": "Write-CgsCsv",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Write-CgsCsv -Rows <value> -Columns <value> -Target <value>",
+   "Description": "Write rows to UTF-8 CSV with no BOM (matches Python output).",
+   "Parameters": "Rows, Columns, Target"
+  },
+  {
+   "Name": "ConvertTo-CgsXmlText",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "ConvertTo-CgsXmlText -Value <value>",
+   "Description": "Escape a value for XML text content.",
+   "Parameters": "Value"
+  },
+  {
+   "Name": "Get-CgsColumnRef",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Get-CgsColumnRef -Index <value>",
+   "Description": "Convert a 1-based column number to letters (1 -> A, 27 -> AA).",
+   "Parameters": "Index"
+  },
+  {
+   "Name": "Get-CgsSafeSheetName",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Get-CgsSafeSheetName -Name <value> -Used <value>",
+   "Description": "Make a worksheet name Excel accepts, unique in the workbook.",
+   "Parameters": "Name, Used"
+  },
+  {
+   "Name": "New-CgsXlsxSheetXml",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "New-CgsXlsxSheetXml -Columns <value> -Rows <value>",
+   "Description": "Build one xl/worksheets/sheetN.xml.",
+   "Parameters": "Columns, Rows"
+  },
+  {
+   "Name": "Write-CgsXlsx",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Write-CgsXlsx -Sheets <value> -Path <value>",
+   "Description": "Write a multi-sheet .xlsx with no third-party module.",
+   "Parameters": "Sheets, Path"
+  },
+  {
+   "Name": "Get-CgsColumnIndex",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Get-CgsColumnIndex -CellRef <value>",
+   "Description": "Convert a cell reference to a 0-based column index (AA3 -> 26).",
+   "Parameters": "CellRef"
+  },
+  {
+   "Name": "Read-CgsXlsxGrid",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Read-CgsXlsxGrid -Path <value> -Sheet <value>",
+   "Description": "Read one worksheet as a grid of strings, with no add-in.",
+   "Parameters": "Path, Sheet"
+  },
+  {
+   "Name": "Get-CgsHeaderRow",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Get-CgsHeaderRow -Grid <value>",
+   "Description": "Work out which row of a grid holds the column headers.",
+   "Parameters": "Grid"
+  },
+  {
+   "Name": "Read-CgsXlsxSheet",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Read-CgsXlsxSheet -Path <value> -Sheet <value> -HeaderRow <value>",
+   "Description": "Read one worksheet as objects keyed by column header.",
+   "Parameters": "Path, Sheet, HeaderRow"
+  },
+  {
+   "Name": "Get-CgsTimestampSuffix",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Get-CgsTimestampSuffix",
+   "Description": "Current time as yyyyMMdd_HHmmss for generated filenames.",
+   "Parameters": ""
+  },
+  {
+   "Name": "collectSystemMetrics",
+   "Kind": "script",
+   "File": "src/ps/collectSystemMetrics.ps1",
+   "Usage": ".\\collectSystemMetrics.ps1 -OutputCsvPath <value> -ServerName <value> -WriteMode <value>",
+   "Description": "Collect as many host metrics as the platform allows and append or overwrite them in a CSV time series.",
+   "Parameters": "OutputCsvPath, ServerName, WriteMode"
+  },
+  {
+   "Name": "Invoke-SafeProbe",
+   "Kind": "function",
+   "File": "src/ps/collectSystemMetrics.ps1",
+   "Usage": "Invoke-SafeProbe -Probe <value> -Label <value> -Errors <value>",
+   "Description": "Run one probe, recording rather than raising on failure.",
+   "Parameters": "Probe, Label, Errors"
+  },
+  {
+   "Name": "Invoke-Main",
+   "Kind": "function",
+   "File": "src/ps/collectSystemMetrics.ps1",
+   "Usage": "Invoke-Main",
+   "Description": "Gather metrics and write the CSV.",
+   "Parameters": ""
+  },
+  {
+   "Name": "convertSAS2Pandas",
+   "Kind": "script",
+   "File": "src/ps/convertSAS2Pandas.ps1",
+   "Usage": ".\\convertSAS2Pandas.ps1 -InputSas7bdatPath <value> -OutputPath <value> -PythonExe <value> -Encoding <value>",
+   "Description": "Convert a sas7bdat data set to a pandas-readable file.",
+   "Parameters": "InputSas7bdatPath, OutputPath, PythonExe, Encoding"
+  },
+  {
+   "Name": "Invoke-Main",
+   "Kind": "function",
+   "File": "src/ps/convertSAS2Pandas.ps1",
+   "Usage": "Invoke-Main",
+   "Description": "Delegate to the Python twin.",
+   "Parameters": ""
+  },
+  {
+   "Name": "copyExcelSheet2CSV",
+   "Kind": "script",
+   "File": "src/ps/copyExcelSheet2CSV.ps1",
+   "Usage": ".\\copyExcelSheet2CSV.ps1 -InputExcelPath <value> -SheetName <value> -OutputCsvPath <value> -HeaderRow <value>",
+   "Description": "Export one Excel worksheet to CSV, refusing to proceed when the sheet is not shaped for flat output.",
+   "Parameters": "InputExcelPath, SheetName, OutputCsvPath, HeaderRow"
+  },
+  {
+   "Name": "Invoke-Main",
+   "Kind": "function",
+   "File": "src/ps/copyExcelSheet2CSV.ps1",
+   "Usage": "Invoke-Main",
+   "Description": "Validate then export.",
+   "Parameters": ""
+  },
+  {
+   "Name": "downloadBulkFiles",
+   "Kind": "script",
+   "File": "src/ps/downloadBulkFiles.ps1",
+   "Usage": ".\\downloadBulkFiles.ps1 -InputCsvPath <value> -OutputFolder <value> -LinkColumn <value> -IdColumn <value> ... (6 parameters)",
+   "Description": "Download every attachment referenced by a CSV column of HTTP links (e.g. regulations.gov comment attachments).",
+   "Parameters": "InputCsvPath, OutputFolder, LinkColumn, IdColumn, Overwrite, TimeoutSeconds"
+  },
+  {
+   "Name": "Invoke-Main",
+   "Kind": "function",
+   "File": "src/ps/downloadBulkFiles.ps1",
+   "Usage": "Invoke-Main",
+   "Description": "Download every link in the CSV column.",
+   "Parameters": ""
+  },
+  {
+   "Name": "formatCSV",
+   "Kind": "script",
+   "File": "src/ps/formatCSV.ps1",
+   "Usage": ".\\formatCSV.ps1 -InputPath <value> -OutputExcelPath <value> -FormatType <value> -SheetName <value> ... (9 parameters)",
+   "Description": "Backward-compatible shim. formatCSV was renamed to formatData when it learned to read .xlsx as well as .csv; this forwards every call to the new script.",
+   "Parameters": "InputPath, OutputExcelPath, FormatType, SheetName, Title, InputSheet, HeaderRow, Writer, InputCsvPath"
+  },
+  {
+   "Name": "formatData",
+   "Kind": "script",
+   "File": "src/ps/formatData.ps1",
+   "Usage": ".\\formatData.ps1 -InputPath <value> -OutputExcelPath <value> -FormatType <value> -SheetName <value> ... (9 parameters)",
+   "Description": "Convert a CSV *or an Excel workbook* into a styled Excel workbook with a SAS ODS-style look and feel.",
+   "Parameters": "InputPath, OutputExcelPath, FormatType, SheetName, Title, InputSheet, HeaderRow, Writer, InputCsvPath"
+  },
+  {
+   "Name": "Resolve-CgsFormatType",
+   "Kind": "function",
+   "File": "src/ps/formatData.ps1",
+   "Usage": "Resolve-CgsFormatType -Name <value>",
+   "Description": "Map a FormatType, or an alias, to a FormatStyles key.",
+   "Parameters": "Name"
+  },
+  {
+   "Name": "ConvertTo-XmlText",
+   "Kind": "function",
+   "File": "src/ps/formatData.ps1",
+   "Usage": "ConvertTo-XmlText -true <value>",
+   "Description": "Escape a value for XML text content.",
+   "Parameters": "true"
+  },
+  {
+   "Name": "Get-ColumnRef",
+   "Kind": "function",
+   "File": "src/ps/formatData.ps1",
+   "Usage": "Get-ColumnRef -Index <value>",
+   "Description": "Convert a 1-based column number to its letters (1 -> A, 27 -> AA).",
+   "Parameters": "Index"
+  },
+  {
+   "Name": "New-XlsxStylesXml",
+   "Kind": "function",
+   "File": "src/ps/formatData.ps1",
+   "Usage": "New-XlsxStylesXml -Style <value>",
+   "Description": "Build xl/styles.xml for the chosen palette.",
+   "Parameters": "Style"
+  },
+  {
+   "Name": "Write-XlsxNative",
+   "Kind": "function",
+   "File": "src/ps/formatData.ps1",
+   "Usage": "Write-XlsxNative -Rows <value> -Columns <value> -Style <value> -Striped <value>",
+   "Description": "Write a styled .xlsx with no third-party module.",
+   "Parameters": "Rows, Columns, Style, Striped, Banner, Path, Sheet"
+  },
+  {
+   "Name": "Write-XlsxWithModule",
+   "Kind": "function",
+   "File": "src/ps/formatData.ps1",
+   "Usage": "Write-XlsxWithModule -Rows <value> -Columns <value> -Style <value> -Striped <value>",
+   "Description": "Write the workbook using the ImportExcel module.",
+   "Parameters": "Rows, Columns, Style, Striped, Banner, Path, Sheet"
+  },
+  {
+   "Name": "Invoke-Main",
+   "Kind": "function",
+   "File": "src/ps/formatData.ps1",
+   "Usage": "Invoke-Main",
+   "Description": "Style the input into a workbook.",
+   "Parameters": ""
+  },
+  {
+   "Name": "formatExcel",
+   "Kind": "script",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": ".\\formatExcel.ps1 -ExcelPath <value> -SheetName <value> -OutputPath <value> -Columns <value> ... (14 parameters)",
+   "Description": "Turn one worksheet of an .xlsx into a formatted status report for management -- Word, PDF or HTML -- picking the renderer from the OUTPUT file's extension.",
+   "Parameters": "ExcelPath, SheetName, OutputPath, Columns, format_name, Title, Subtitle, HeaderRow, OnWordMissing, MaxCellLength, ExcludeWhere, IncludeWhere, SortBy, Preflight"
+  },
+  {
+   "Name": "ConvertTo-HtmlText",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "ConvertTo-HtmlText -Value <value>",
+   "Description": "Escape a value for HTML text content.",
+   "Parameters": "Value"
+  },
+  {
+   "Name": "Resolve-ReportColumn",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Resolve-ReportColumn -Name <value> -Available <value>",
+   "Description": "Match a column name against the sheet's, forgiving case.",
+   "Parameters": "Name, Available"
+  },
+  {
+   "Name": "ConvertTo-FilterClauses",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "ConvertTo-FilterClauses -Spec <value>",
+   "Description": "Parse \"Column=Value|Value;Column=Value\" into clauses.",
+   "Parameters": "Spec"
+  },
+  {
+   "Name": "Test-RowMatchesClauses",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Test-RowMatchesClauses -Row <value> -Clauses <value>",
+   "Description": "Does this row match ANY clause?",
+   "Parameters": "Row, Clauses"
+  },
+  {
+   "Name": "Select-ReportRows",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Select-ReportRows -Rows <value> -ExcludeWhere <value> -IncludeWhere <value>",
+   "Description": "Keep or drop rows by column value.",
+   "Parameters": "Rows, ExcludeWhere, IncludeWhere"
+  },
+  {
+   "Name": "ConvertTo-SortKeys",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "ConvertTo-SortKeys -Spec <value>",
+   "Description": "Parse \"Column DESC; Other Column\" into sort keys.",
+   "Parameters": "Spec"
+  },
+  {
+   "Name": "Get-SortRank",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Get-SortRank -Value <value> -Descending <value>",
+   "Description": "Build a sort key that survives a column of mixed types.",
+   "Parameters": "Value, Descending"
+  },
+  {
+   "Name": "Sort-ReportRows",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Sort-ReportRows -Rows <value> -SortBy <value>",
+   "Description": "Sort rows by one or more columns.",
+   "Parameters": "Rows, SortBy"
+  },
+  {
+   "Name": "Select-ReportColumns",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Select-ReportColumns -Rows <value> -Wanted <value>",
+   "Description": "Keep the requested columns, in the requested order.",
+   "Parameters": "Rows, Wanted"
+  },
+  {
+   "Name": "Get-ColumnWidths",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Get-ColumnWidths -Rows <value> -Names <value>",
+   "Description": "Share the page width out between columns by content length.",
+   "Parameters": "Rows, Names"
+  },
+  {
+   "Name": "Limit-CellText",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Limit-CellText -Value <value> -MaxLength <value>",
+   "Description": "Shorten a value for a report, visibly.",
+   "Parameters": "Value, MaxLength"
+  },
+  {
+   "Name": "New-DocxBytes",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "New-DocxBytes -Rows <value> -Names <value> -Widths <value> -Style <value>",
+   "Description": "Build a .docx as OOXML, with no Word and no add-in.",
+   "Parameters": "Rows, Names, Widths, Style, Striped, Title, Subtitle, Path, MaxLength, Note"
+  },
+  {
+   "Name": "New-HtmlReport",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "New-HtmlReport -Rows <value> -Names <value> -Style <value> -Striped <value>",
+   "Description": "Write the report as a self-contained web page.",
+   "Parameters": "Rows, Names, Style, Striped, Title, Subtitle, Path, MaxLength, Note"
+  },
+  {
+   "Name": "Test-WordAvailable",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Test-WordAvailable",
+   "Description": "Is Microsoft Word installed and usable from COM?",
+   "Parameters": ""
+  },
+  {
+   "Name": "Find-LibreOffice",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Find-LibreOffice",
+   "Description": "Locate the LibreOffice command line, if it is installed.",
+   "Parameters": ""
+  },
+  {
+   "Name": "Convert-DocxToPdfWithLibreOffice",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Convert-DocxToPdfWithLibreOffice -Executable <value> -DocxPath <value> -PdfPath <value>",
+   "Description": "Save a .docx as .pdf using LibreOffice in headless mode.",
+   "Parameters": "Executable, DocxPath, PdfPath"
+  },
+  {
+   "Name": "Convert-DocxToPdf",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Convert-DocxToPdf -DocxPath <value> -PdfPath <value>",
+   "Description": "Save a .docx as .pdf by driving Word through COM.",
+   "Parameters": "DocxPath, PdfPath"
+  },
+  {
+   "Name": "Invoke-Preflight",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Invoke-Preflight",
+   "Description": "Report what this machine can produce, and change nothing.",
+   "Parameters": ""
+  },
+  {
+   "Name": "Get-WeekCommencing",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Get-WeekCommencing -When <value>",
+   "Description": "The Monday of the week containing a date.",
+   "Parameters": "When"
+  },
+  {
+   "Name": "ConvertTo-PptxRun",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "ConvertTo-PptxRun -Text <value> -Size <value> -Color <value> -Bold <value>",
+   "Description": "One <a:r> run of text.",
+   "Parameters": "Text, Size, Color, Bold, false, Font"
+  },
+  {
+   "Name": "New-PptxCell",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "New-PptxCell -Runs <value> -Fill <value> -Align <value> -MarginL <value>",
+   "Description": "One table cell.",
+   "Parameters": "Runs, Fill, Align, MarginL, MarginR"
+  },
+  {
+   "Name": "New-PptxTable",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "New-PptxTable -Left <value> -Top <value> -Width <value> -Height <value>",
+   "Description": "A table inside a graphicFrame.",
+   "Parameters": "Left, Top, Width, Height, Widths, RowsXml, ShapeId"
+  },
+  {
+   "Name": "New-PptxTextBox",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "New-PptxTextBox -Left <value> -Top <value> -Width <value> -Height <value>",
+   "Description": "A free-standing text box.",
+   "Parameters": "Left, Top, Width, Height, Runs, Align, ShapeId"
+  },
+  {
+   "Name": "New-PptxSlideNumber",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "New-PptxSlideNumber -ShapeId <value> -Number <value>",
+   "Description": "The slide-number placeholder, bottom right.",
+   "Parameters": "ShapeId, Number"
+  },
+  {
+   "Name": "Get-StatusRowText",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Get-StatusRowText -Row <value> -Names <value> -MaxLength <value>",
+   "Description": "Collapse one row's columns into \"label: detail\".",
+   "Parameters": "Row, Names, MaxLength"
+  },
+  {
+   "Name": "New-StatusSlideXml",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "New-StatusSlideXml -Chunk <value> -Names <value> -Title <value> -SubtitleLabel <value>",
+   "Description": "One slide of the corporate_status layout.",
+   "Parameters": "Chunk, Names, Title, SubtitleLabel, FirstId, Number, Style, MaxLength"
+  },
+  {
+   "Name": "New-GridSlideXml",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "New-GridSlideXml -Chunk <value> -Names <value> -Widths <value> -Title <value>",
+   "Description": "One slide of the DEFAULT pptx layout: the chosen columns.",
+   "Parameters": "Chunk, Names, Widths, Title, Subtitle, Number, Style, Striped, RowHeight, MaxLength"
+  },
+  {
+   "Name": "New-PptxBytes",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "New-PptxBytes -Rows <value> -Names <value> -Style <value> -Striped <value>",
+   "Description": "Write the report as a PowerPoint deck.",
+   "Parameters": "Rows, Names, Style, Striped, Title, Subtitle, Path, MaxLength, Note, FormatName, UserTitle, UserSubtitle"
+  },
+  {
+   "Name": "Get-RowLines",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Get-RowLines -Length <value> -PerLine <value>",
+   "Description": "Internal helper.",
+   "Parameters": "Length, PerLine"
+  },
+  {
+   "Name": "Write-PptxPackage",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Write-PptxPackage -Slides <value> -Path <value>",
+   "Description": "Zip the slides and the fixed parts into a .pptx.",
+   "Parameters": "Slides, Path"
+  },
+  {
+   "Name": "Invoke-Main",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Invoke-Main",
+   "Description": "Read, select, render.",
+   "Parameters": ""
+  },
+  {
+   "Name": "logConnection",
+   "Kind": "script",
+   "File": "src/ps/logConnection.ps1",
+   "Usage": ".\\logConnection.ps1 -output_file_path <value> -port <value> -interval_seconds <value> -duration_minutes <value> ... (6 parameters)",
+   "Description": "Log the network connections to the SAS Object Spawner port (default 8591) once per interval into a CSV time series, to find WHEN an Enterprise Guide connection disappears (idle timeout, network event or outage).",
+   "Parameters": "output_file_path, port, interval_seconds, duration_minutes, client_ip, server_host"
+  },
+  {
+   "Name": "Test-TcpPort",
+   "Kind": "function",
+   "File": "src/ps/logConnection.ps1",
+   "Usage": "Test-TcpPort -Hostname <value> -Port <value> -TimeoutMs <value>",
+   "Description": "Can this machine open a TCP connection to host:port?",
+   "Parameters": "Hostname, Port, TimeoutMs"
+  },
+  {
+   "Name": "Get-PortConnections",
+   "Kind": "function",
+   "File": "src/ps/logConnection.ps1",
+   "Usage": "Get-PortConnections",
+   "Description": "Connections on the port, in SERVER or CLIENT mode.",
+   "Parameters": ""
+  },
+  {
+   "Name": "Invoke-Main",
+   "Kind": "function",
+   "File": "src/ps/logConnection.ps1",
+   "Usage": "Invoke-Main",
+   "Description": "Sample the port until the duration ends.",
+   "Parameters": ""
+  },
+  {
+   "Name": "runSQLServerQuery",
+   "Kind": "script",
+   "File": "src/ps/runSQLServerQuery.ps1",
+   "Usage": ".\\runSQLServerQuery.ps1 -SQL_Statement <value> -LOB_Catalog <value> -DataSource <value> -OutputCsvPath <value> ... (6 parameters)",
+   "Description": "Run a SQL Server query against a LOB catalog using Windows Integrated Security and return the result set.",
+   "Parameters": "SQL_Statement, LOB_Catalog, DataSource, OutputCsvPath, Provider, TimeoutSeconds"
+  },
+  {
+   "Name": "Get-CgsConnectionString",
+   "Kind": "function",
+   "File": "src/ps/runSQLServerQuery.ps1",
+   "Usage": "Get-CgsConnectionString -Catalog <value> -Source <value> -ProviderName <value>",
+   "Description": "Build the OLE DB init string (Integrated Security, no password).",
+   "Parameters": "Catalog, Source, ProviderName"
+  },
+  {
+   "Name": "Invoke-Main",
+   "Kind": "function",
+   "File": "src/ps/runSQLServerQuery.ps1",
+   "Usage": "Invoke-Main",
+   "Description": "Connect, execute, return rows.",
+   "Parameters": ""
+  },
+  {
+   "Name": "scanFileSystem",
+   "Kind": "script",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": ".\\scanFileSystem.ps1 -input_folder_root <value> -extract_keyword <value> -output_file_path <value> -file_extensions <value> ... (16 parameters)",
+   "Description": "Scan one or more directory roots for keyword matches in text files and emit one row per MATCH, with surrounding context lines and token extraction. Optionally parses structured performance metrics from log files via an opt-in metric profile, which adds an Excel sheet.",
+   "Parameters": "input_folder_root, extract_keyword, output_file_path, file_extensions, include_subdirectories, folder_exclusion_list, file_exclusion_list, lines_above, lines_below, nth_token_after, nth_token_before, numeric_token_after, date_from, date_to, date_field, metric_profile"
+  },
+  {
+   "Name": "Get-DurationSeconds",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Get-DurationSeconds -Raw <value>",
+   "Description": "Parse \"0.05\", \"1.20 seconds\", \"1:03.05\" or \"1:00:30.00\".",
+   "Parameters": "Raw"
+  },
+  {
+   "Name": "Test-NumericToken",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Test-NumericToken -Token <value>",
+   "Description": "True when a token looks numeric (allows $ , . % and a sign).",
+   "Parameters": "Token"
+  },
+  {
+   "Name": "Get-TokenExtract",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Get-TokenExtract -Line <value> -Keyword <value> -NthAfter <value> -NthBefore <value>",
+   "Description": "Pull the requested tokens out of a matched line.",
+   "Parameters": "Line, Keyword, NthAfter, NthBefore, NumericAfter"
+  },
+  {
+   "Name": "Test-FolderExcluded",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Test-FolderExcluded -FullPath <value> -Exclusions <value>",
+   "Description": "True when an ancestor segment or full-path prefix matches.",
+   "Parameters": "FullPath, Exclusions"
+  },
+  {
+   "Name": "Read-TextLines",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Read-TextLines -Path <value>",
+   "Description": "Read a file as lines: UTF-8, then latin-1, then replacement.",
+   "Parameters": "Path"
+  },
+  {
+   "Name": "Get-MetricRows",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Get-MetricRows -ProfileDef <value> -Lines <value> -FullPath <value> -ProgramName <value>",
+   "Description": "Dispatch to the extractor named by a profile.",
+   "Parameters": "ProfileDef, Lines, FullPath, ProgramName"
+  },
+  {
+   "Name": "Get-SasLogMetricRows",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Get-SasLogMetricRows -ProfileDef <value> -Lines <value> -FullPath <value> -ProgramName <value>",
+   "Description": "Extract step timings from a SAS log.",
+   "Parameters": "ProfileDef, Lines, FullPath, ProgramName"
+  },
+  {
+   "Name": "Clear-SasComments",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Clear-SasComments -Lines <value>",
+   "Description": "Blank SAS comment text, keeping every line and column.",
+   "Parameters": "Lines"
+  },
+  {
+   "Name": "Join-LibnameStatement",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Join-LibnameStatement -Lines <value> -Start <value> -Offset <value> -MaxLines <value>",
+   "Description": "Join a LIBNAME statement from its first line to its ';'.",
+   "Parameters": "Lines, Start, Offset, MaxLines"
+  },
+  {
+   "Name": "Get-AccessDbRows",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Get-AccessDbRows -ProfileDef <value> -Lines <value> -FullPath <value> -ProgramName <value>",
+   "Description": "Inventory LIBNAMEs pointing at Microsoft Access files.",
+   "Parameters": "ProfileDef, Lines, FullPath, ProgramName"
+  },
+  {
+   "Name": "Write-MatchExcel",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Write-MatchExcel -MatchRows <value> -MetricRows <value> -Target <value> -MetricColumns <value>",
+   "Description": "Write matches (and metrics) to an .xlsx via ImportExcel.",
+   "Parameters": "MatchRows, MetricRows, Target, MetricColumns, script"
+  },
+  {
+   "Name": "Invoke-Main",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Invoke-Main",
+   "Description": "Validate, crawl, extract and write.",
+   "Parameters": ""
+  },
+  {
+   "Name": "sendEmail",
+   "Kind": "script",
+   "File": "src/ps/sendEmail.ps1",
+   "Usage": ".\\sendEmail.ps1 -To <value> -From <value> -Subject <value> -Body <value> ... (9 parameters)",
+   "Description": "Send email alerts over SMTP.",
+   "Parameters": "To, From, Subject, Body, SmtpServer, Port, Html, Urgent, UrgentFlag"
+  },
+  {
+   "Name": "Invoke-Main",
+   "Kind": "function",
+   "File": "src/ps/sendEmail.ps1",
+   "Usage": "Invoke-Main",
+   "Description": "Validate and send.",
+   "Parameters": ""
+  },
+  {
+   "Name": "zipFolder",
+   "Kind": "script",
+   "File": "src/ps/zipFolder.ps1",
+   "Usage": ".\\zipFolder.ps1 -FolderToZip <value> -OutputZipPath <value> -AccompanyFiles <value>",
+   "Description": "Zip a folder plus a list of accompanying files.",
+   "Parameters": "FolderToZip, OutputZipPath, AccompanyFiles"
+  },
+  {
+   "Name": "Invoke-Main",
+   "Kind": "function",
+   "File": "src/ps/zipFolder.ps1",
+   "Usage": "Invoke-Main",
+   "Description": "Build the archive.",
+   "Parameters": ""
+  }
+ ],
+ "py": [
+  {
+   "Name": "collectSystemMetrics",
+   "Kind": "module",
+   "File": "src/py/collectSystemMetrics.py",
+   "Usage": "from src.py.collectSystemMetrics import collectSystemMetrics",
+   "Description": "Collect as many host metrics as the platform allows and append or overwrite them in a CSV time series.",
+   "Parameters": ""
+  },
+  {
+   "Name": "collectSystemMetrics",
+   "Kind": "function",
+   "File": "src/py/collectSystemMetrics.py",
+   "Usage": "collectSystemMetrics(OutputCsvPath, ServerName=None, WriteMode='append')",
+   "Description": "Gather host metrics and record them in a CSV. Parameters: OutputCsvPath (str) - REQUIRED CSV to write.",
+   "Parameters": "OutputCsvPath, ServerName, WriteMode"
+  },
+  {
+   "Name": "convertSAS2Pandas",
+   "Kind": "module",
+   "File": "src/py/convertSAS2Pandas.py",
+   "Usage": "from src.py.convertSAS2Pandas import convertSAS2Pandas",
+   "Description": "Read a SAS sas7bdat data set into a pandas DataFrame and persist it in a portable format.",
+   "Parameters": ""
+  },
+  {
+   "Name": "convertSAS2Pandas",
+   "Kind": "function",
+   "File": "src/py/convertSAS2Pandas.py",
+   "Usage": "convertSAS2Pandas(InputSas7bdatPath, OutputPath, Encoding='latin-1')",
+   "Description": "Convert a sas7bdat data set to a pandas DataFrame and save it. Parameters: InputSas7bdatPath (str) - REQUIRED path to the .sas7bdat file.",
+   "Parameters": "InputSas7bdatPath, OutputPath, Encoding"
+  },
+  {
+   "Name": "copyExcelSheet2CSV",
+   "Kind": "module",
+   "File": "src/py/copyExcelSheet2CSV.py",
+   "Usage": "from src.py.copyExcelSheet2CSV import copyExcelSheet2CSV",
+   "Description": "Export one worksheet of an Excel workbook to CSV, refusing to proceed when the sheet is not shaped for flat output.",
+   "Parameters": ""
+  },
+  {
+   "Name": "copyExcelSheet2CSV",
+   "Kind": "function",
+   "File": "src/py/copyExcelSheet2CSV.py",
+   "Usage": "copyExcelSheet2CSV(InputExcelPath, SheetName, OutputCsvPath, HeaderRow=1)",
+   "Description": "Export one Excel worksheet to CSV, validating it first. Parameters: InputExcelPath (str) - REQUIRED path to the .xlsx workbook.",
+   "Parameters": "InputExcelPath, SheetName, OutputCsvPath, HeaderRow"
+  },
+  {
+   "Name": "copySnowflakeFile2CGS",
+   "Kind": "module",
+   "File": "src/py/copySnowflakeFile2CGS.py",
+   "Usage": "from src.py.copySnowflakeFile2CGS import copySnowflakeFile2CGS",
+   "Description": "Copy a file from a Snowflake workspace or stage to a local or UNC target path, replacing the manual download-and-drag step.",
+   "Parameters": ""
+  },
+  {
+   "Name": "describeRuntime",
+   "Kind": "function",
+   "File": "src/py/copySnowflakeFile2CGS.py",
+   "Usage": "describeRuntime()",
+   "Description": "Work out where this code is executing. Parameters: none.",
+   "Parameters": ""
+  },
+  {
+   "Name": "classifySource",
+   "Kind": "function",
+   "File": "src/py/copySnowflakeFile2CGS.py",
+   "Usage": "classifySource(SOURCE_LOCATION)",
+   "Description": "Decide what kind of source location this is. Parameters: SOURCE_LOCATION (str).",
+   "Parameters": "SOURCE_LOCATION"
+  },
+  {
+   "Name": "checkTargetReachable",
+   "Kind": "function",
+   "File": "src/py/copySnowflakeFile2CGS.py",
+   "Usage": "checkTargetReachable(TARGET_LOCATION, runtime)",
+   "Description": "Refuse early when the target cannot be reached from here. Parameters: TARGET_LOCATION (str) - the destination.",
+   "Parameters": "TARGET_LOCATION, runtime"
+  },
+  {
+   "Name": "resolveWorkspaceLocally",
+   "Kind": "function",
+   "File": "src/py/copySnowflakeFile2CGS.py",
+   "Usage": "resolveWorkspaceLocally(source, steps)",
+   "Description": "Look for a workspace file already mounted on this filesystem. Parameters: source (dict) - from classifySource(), Kind \"workspace\".",
+   "Parameters": "source, steps"
+  },
+  {
+   "Name": "workspaceStageReference",
+   "Kind": "function",
+   "File": "src/py/copySnowflakeFile2CGS.py",
+   "Usage": "workspaceStageReference(source)",
+   "Description": "Translate a workspace URI into the stage reference Snowflake accepts. Parameters: source (dict) - from classifySource(), Kind \"workspace\".",
+   "Parameters": "source"
+  },
+  {
+   "Name": "fetchFromSnowflake",
+   "Kind": "function",
+   "File": "src/py/copySnowflakeFile2CGS.py",
+   "Usage": "fetchFromSnowflake(source, tempDir, Session, steps, TimeoutSeconds)",
+   "Description": "Download a staged or workspace file to `tempDir`. Parameters: source (dict) - from classifySource().",
+   "Parameters": "source, tempDir, Session, steps, TimeoutSeconds"
+  },
+  {
+   "Name": "writeTarget",
+   "Kind": "function",
+   "File": "src/py/copySnowflakeFile2CGS.py",
+   "Usage": "writeTarget(sourcePath, TARGET_LOCATION, Overwrite, steps)",
+   "Description": "Copy `sourcePath` onto the target, classifying any failure. Parameters: sourcePath (Path) - the file to copy.",
+   "Parameters": "sourcePath, TARGET_LOCATION, Overwrite, steps"
+  },
+  {
+   "Name": "copySnowflakeFile2CGS",
+   "Kind": "function",
+   "File": "src/py/copySnowflakeFile2CGS.py",
+   "Usage": "copySnowflakeFile2CGS(SOURCE_LOCATION, TARGET_LOCATION, Session=None, Overwrite=True, DryRun=False, TempDir=None, TimeoutSeconds=300)",
+   "Description": "Copy a file from a Snowflake workspace or stage to a local/UNC path. Parameters: SOURCE_LOCATION (str) - REQUIRED.",
+   "Parameters": "SOURCE_LOCATION, TARGET_LOCATION, Session, Overwrite, DryRun, TempDir, TimeoutSeconds"
+  },
+  {
+   "Name": "buildArgParser",
+   "Kind": "function",
+   "File": "src/py/copySnowflakeFile2CGS.py",
+   "Usage": "buildArgParser()",
+   "Description": "Build the command-line parser. Parameters: none.",
+   "Parameters": ""
+  },
+  {
+   "Name": "main",
+   "Kind": "function",
+   "File": "src/py/copySnowflakeFile2CGS.py",
+   "Usage": "main(argv=None)",
+   "Description": "CLI entry point. Parameters: argv (sequence[str]).",
+   "Parameters": "argv"
+  },
+  {
+   "Name": "downloadBulkFiles",
+   "Kind": "module",
+   "File": "src/py/downloadBulkFiles.py",
+   "Usage": "from src.py.downloadBulkFiles import downloadBulkFiles",
+   "Description": "Download every attachment referenced by a CSV column of HTTP links, such as regulations.gov comment attachments.",
+   "Parameters": ""
+  },
+  {
+   "Name": "downloadBulkFiles",
+   "Kind": "function",
+   "File": "src/py/downloadBulkFiles.py",
+   "Usage": "downloadBulkFiles(InputCsvPath, OutputFolder, LinkColumn=DEFAULT_LINK_COLUMN, IdColumn=DEFAULT_ID_COLUMN, Overwrite=False, TimeoutSeconds=60)",
+   "Description": "Download every file listed in a CSV link column. Parameters: InputCsvPath (str) - REQUIRED CSV holding the links.",
+   "Parameters": "InputCsvPath, OutputFolder, LinkColumn, IdColumn, Overwrite, TimeoutSeconds"
+  },
+  {
+   "Name": "formatCSV",
+   "Kind": "module",
+   "File": "src/py/formatCSV.py",
+   "Usage": "from src.py.formatCSV import formatCSV",
+   "Description": "Backward-compatible shim. formatCSV was renamed to formatData when it learned to read .xlsx as well as .csv; this keeps the old import path working.",
+   "Parameters": ""
+  },
+  {
+   "Name": "formatData",
+   "Kind": "module",
+   "File": "src/py/formatData.py",
+   "Usage": "from src.py.formatData import formatData",
+   "Description": "Convert a CSV *or an Excel workbook* into a styled Excel workbook with a SAS ODS-style look and feel, suitable for distribution.",
+   "Parameters": ""
+  },
+  {
+   "Name": "resolveFormatType",
+   "Kind": "function",
+   "File": "src/py/formatData.py",
+   "Usage": "resolveFormatType(FormatType=DEFAULT_FORMAT_TYPE)",
+   "Description": "Map a FormatType, or one of its aliases, to a key of FORMAT_STYLES. Args: FormatType (str) - a FORMAT_STYLES key or a FORMAT_ALIASES key, in any letter case.",
+   "Parameters": "FormatType"
+  },
+  {
+   "Name": "readTable",
+   "Kind": "function",
+   "File": "src/py/formatData.py",
+   "Usage": "readTable(InputPath, InputSheet=None, HeaderRow=0)",
+   "Description": "Read the input, whichever of the two shapes it is. Parameters: InputPath (str) - a .csv (or any delimited text) or a .xlsx.",
+   "Parameters": "InputPath, InputSheet, HeaderRow"
+  },
+  {
+   "Name": "formatData",
+   "Kind": "function",
+   "File": "src/py/formatData.py",
+   "Usage": "formatData(InputPath='', OutputExcelPath='', FormatType=DEFAULT_FORMAT_TYPE, SheetName='Report', Title='', InputSheet=None, HeaderRow=0, InputCsvPath='')",
+   "Description": "Render a CSV or an Excel workbook as a styled Excel workbook. Parameters: InputPath (str) - REQUIRED source .csv or .xlsx.",
+   "Parameters": "InputPath, OutputExcelPath, FormatType, SheetName, Title, InputSheet, HeaderRow, InputCsvPath"
+  },
+  {
+   "Name": "formatCSV",
+   "Kind": "function",
+   "File": "src/py/formatData.py",
+   "Usage": "formatCSV(InputCsvPath='', OutputExcelPath='', FormatType=DEFAULT_FORMAT_TYPE, SheetName='Report', Title='', **kwargs)",
+   "Description": "DEPRECATED alias for formatData, kept so existing callers keep working. Parameters: as formatData, with the original parameter name InputCsvPath.",
+   "Parameters": "InputCsvPath, OutputExcelPath, FormatType, SheetName, Title"
+  },
+  {
+   "Name": "formatExcel",
+   "Kind": "module",
+   "File": "src/py/formatExcel.py",
+   "Usage": "from src.py.formatExcel import formatExcel",
+   "Description": "Turn one worksheet of an .xlsx into a formatted status report for management -- Word, PDF or HTML -- picking the renderer from the OUTPUT file's extension.",
+   "Parameters": ""
+  },
+  {
+   "Name": "psInt",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "psInt(value)",
+   "Description": "Round the way PowerShell's [int] cast does. Parameters: value (float).",
+   "Parameters": "value"
+  },
+  {
+   "Name": "escapeXml",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "escapeXml(value)",
+   "Description": "Escape a value for XML text content. Mirrors ConvertTo-CgsXmlText.",
+   "Parameters": "value"
+  },
+  {
+   "Name": "escapeHtml",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "escapeHtml(value)",
+   "Description": "Escape a value for HTML text content. Mirrors ConvertTo-HtmlText.",
+   "Parameters": "value"
+  },
+  {
+   "Name": "asColumnList",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "asColumnList(value)",
+   "Description": "Normalise the Columns parameter, whichever shape it arrives in. Parameters: value - a list, a ';'-delimited string, or None.",
+   "Parameters": "value"
+  },
+  {
+   "Name": "parseFilterClauses",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "parseFilterClauses(spec)",
+   "Description": "Parse \"Column=Value|Value;Column=Value\" into clauses. Parameters: spec - the -ExcludeWhere / -IncludeWhere string, or empty.",
+   "Parameters": "spec"
+  },
+  {
+   "Name": "resolveColumn",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "resolveColumn(name, available)",
+   "Description": "Match a column name against the sheet's, forgiving case and spacing. Parameters: name (str); available (sequence[str]) - the sheet's columns.",
+   "Parameters": "name, available"
+  },
+  {
+   "Name": "rowMatchesClauses",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "rowMatchesClauses(row, clauses)",
+   "Description": "Does this row match ANY clause? Parameters: row (dict); clauses - from parseFilterClauses().",
+   "Parameters": "row, clauses"
+  },
+  {
+   "Name": "applyRowFilters",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "applyRowFilters(rows, excludeWhere='', includeWhere='')",
+   "Description": "Keep or drop rows by column value. Parameters: rows (sequence) - from readSheet, BEFORE column selection.",
+   "Parameters": "rows, excludeWhere, includeWhere"
+  },
+  {
+   "Name": "parseSortKeys",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "parseSortKeys(spec)",
+   "Description": "Parse \"Column DESC; Other Column\" into sort keys. Parameters: spec - the -SortBy string, or empty.",
+   "Parameters": "spec"
+  },
+  {
+   "Name": "sortRank",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "sortRank(value, descending)",
+   "Description": "Build a sort key that survives a column of mixed types. Parameters: value - the cell; descending (bool).",
+   "Parameters": "value, descending"
+  },
+  {
+   "Name": "applySort",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "applySort(rows, sortBy='')",
+   "Description": "Sort rows by one or more columns. Parameters: rows (sequence) - from readSheet, BEFORE column selection.",
+   "Parameters": "rows, sortBy"
+  },
+  {
+   "Name": "selectReportColumns",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "selectReportColumns(rows, wanted)",
+   "Description": "Keep the requested columns, in the requested order. Parameters: rows (sequence) - from readSheet.",
+   "Parameters": "rows, wanted"
+  },
+  {
+   "Name": "columnWidths",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "columnWidths(rows, names)",
+   "Description": "Share the page width out between columns by content length. Parameters: rows (sequence); names (sequence) - the chosen columns.",
+   "Parameters": "rows, names"
+  },
+  {
+   "Name": "limitCellText",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "limitCellText(value, maxLength)",
+   "Description": "Shorten a value for a report, visibly. Parameters: value (any); maxLength (int) - 0 never shortens.",
+   "Parameters": "value, maxLength"
+  },
+  {
+   "Name": "buildDocumentXml",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "buildDocumentXml(rows, names, widths, style, striped, title, subtitle, maxLength=0, note='')",
+   "Description": "Build word/document.xml. Parameters: as newDocx.",
+   "Parameters": "rows, names, widths, style, striped, title, subtitle, maxLength, note"
+  },
+  {
+   "Name": "newDocx",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "newDocx(rows, names, widths, style, striped, title, subtitle, path, maxLength=0, note='')",
+   "Description": "Build a .docx as OOXML, with no Word and no add-in. Parameters: rows, names, widths, style, striped, title, subtitle - the content.",
+   "Parameters": "rows, names, widths, style, striped, title, subtitle, path, maxLength, note"
+  },
+  {
+   "Name": "newHtmlReport",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "newHtmlReport(rows, names, style, striped, title, subtitle, path, maxLength=0, note='')",
+   "Description": "Write the report as a self-contained web page. Parameters: as newDocx, without widths (the browser lays it out).",
+   "Parameters": "rows, names, style, striped, title, subtitle, path, maxLength, note"
+  },
+  {
+   "Name": "findPowerShell",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "findPowerShell()",
+   "Description": "Locate a PowerShell executable. Parameters: none.",
+   "Parameters": ""
+  },
+  {
+   "Name": "runPowerShellScript",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "runPowerShellScript(script, timeout=600)",
+   "Description": "Run a short PowerShell script from a temporary file. Parameters: script (str) - the PowerShell source; timeout (int).",
+   "Parameters": "script, timeout"
+  },
+  {
+   "Name": "wordAvailable",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "wordAvailable()",
+   "Description": "Is Microsoft Word installed and reachable through COM? Parameters: none.",
+   "Parameters": ""
+  },
+  {
+   "Name": "findLibreOffice",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "findLibreOffice()",
+   "Description": "Locate the LibreOffice command line, if it is installed. Parameters: none.",
+   "Parameters": ""
+  },
+  {
+   "Name": "convertDocxToPdfWithWord",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "convertDocxToPdfWithWord(docxPath, pdfPath)",
+   "Description": "Save a .docx as .pdf by driving Word through COM. Parameters: docxPath (str); pdfPath (str).",
+   "Parameters": "docxPath, pdfPath"
+  },
+  {
+   "Name": "convertDocxToPdfWithLibreOffice",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "convertDocxToPdfWithLibreOffice(executable, docxPath, pdfPath)",
+   "Description": "Save a .docx as .pdf using LibreOffice in headless mode. Parameters: executable (str); docxPath (str); pdfPath (str).",
+   "Parameters": "executable, docxPath, pdfPath"
+  },
+  {
+   "Name": "formatExcel",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "formatExcel(ExcelPath, SheetName, OutputPath, Columns=(), format_name='corporate', Title='', Subtitle='', HeaderRow=0, OnWordMissing='fail', MaxCellLength=0, ExcludeWhere='', IncludeWhere='', SortBy='')",
+   "Description": "Turn one worksheet into a formatted status report. Parameters: ExcelPath (str) - REQUIRED source .xlsx.",
+   "Parameters": "ExcelPath, SheetName, OutputPath, Columns, format_name, Title, Subtitle, HeaderRow, OnWordMissing, MaxCellLength, ExcludeWhere, IncludeWhere, SortBy"
+  },
+  {
+   "Name": "preflight",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "preflight()",
+   "Description": "Report what this machine can produce, and change nothing. Parameters: none.",
+   "Parameters": ""
+  },
+  {
+   "Name": "buildArgParser",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "buildArgParser()",
+   "Description": "Build the command-line parser. Parameters: none.",
+   "Parameters": ""
+  },
+  {
+   "Name": "main",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "main(argv=None)",
+   "Description": "CLI entry point. Parameters: argv (sequence[str]).",
+   "Parameters": "argv"
+  },
+  {
+   "Name": "logConnection",
+   "Kind": "module",
+   "File": "src/py/logConnection.py",
+   "Usage": "from src.py.logConnection import logConnection",
+   "Description": "Log the network connections to the SAS Object Spawner port (default 8591) once per interval into a CSV time series, to find WHEN an Enterprise Guide connection disappears (idle timeout, network event or outage).",
+   "Parameters": ""
+  },
+  {
+   "Name": "testTcpPort",
+   "Kind": "function",
+   "File": "src/py/logConnection.py",
+   "Usage": "testTcpPort(Hostname='', Port=DEFAULT_PORT, TimeoutMs=5000)",
+   "Description": "Can this machine open a TCP connection to Hostname:Port? Args: Hostname (str) - server name or IP.",
+   "Parameters": "Hostname, Port, TimeoutMs"
+  },
+  {
+   "Name": "readConnections",
+   "Kind": "function",
+   "File": "src/py/logConnection.py",
+   "Usage": "readConnections(port=DEFAULT_PORT, client_ip='', server_host='')",
+   "Description": "TCP connections on `port`, filtered for SERVER or CLIENT mode. Args: port (int) - the port of interest.",
+   "Parameters": "port, client_ip, server_host"
+  },
+  {
+   "Name": "logConnection",
+   "Kind": "function",
+   "File": "src/py/logConnection.py",
+   "Usage": "logConnection(output_file_path='', port=DEFAULT_PORT, interval_seconds=60, duration_minutes=60, client_ip='', server_host='', Samples=None)",
+   "Description": "Sample the port on an interval and append each sample to a CSV. Args: output_file_path (str) - REQUIRED.",
+   "Parameters": "output_file_path, port, interval_seconds, duration_minutes, client_ip, server_host, Samples"
+  },
+  {
+   "Name": "buildArgParser",
+   "Kind": "function",
+   "File": "src/py/logConnection.py",
+   "Usage": "buildArgParser()",
+   "Description": "Command line for the SAS wrapper (engine=py uses --hyphenated flags).",
+   "Parameters": ""
+  },
+  {
+   "Name": "main",
+   "Kind": "function",
+   "File": "src/py/logConnection.py",
+   "Usage": "main(argv=None)",
+   "Description": "Parse the command line and sample. Returns 0, 2 or 3 as an exit code.",
+   "Parameters": "argv"
+  },
+  {
+   "Name": "regulations",
+   "Kind": "module",
+   "File": "src/py/regulations.py",
+   "Usage": "from src.py.regulations import regulations",
+   "Description": "Python module.",
+   "Parameters": ""
+  },
+  {
+   "Name": "resolve_api_key",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "resolve_api_key(api_key=None, secret_name=SNOWFLAKE_SECRET_NAME)",
+   "Description": "Resolve the Regulations.gov API key from the first available source. Resolution order: 1.",
+   "Parameters": "api_key"
+  },
+  {
+   "Name": "build_filters",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "build_filters(agency, start_date=None, end_date=None, keyword=None, docket_id=None)",
+   "Description": "Build the ``filter[...]`` query parameters for a comments request. Date filters are only added when the corresponding argument is supplied, which is what makes ``start_date``/``end_date`` optional.",
+   "Parameters": "agency"
+  },
+  {
+   "Name": "get_comments",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "get_comments(agency, start_date=None, end_date=None, api_key=None, keyword=None, include_attachments=False, download_type='all', docket_id=None, max_records=None, page_size=DEFAULT_PAGE_SIZE, max_pages=DEFAULT_MAX_PAGES, request_delay_sec=DEFAULT_REQUEST_DELAY_SEC)",
+   "Description": "Retrieve comments from Regulations.gov. Args: agency: Agency acronym, e.g.",
+   "Parameters": "agency"
+  },
+  {
+   "Name": "build_metadata",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "build_metadata(agency, docket_id=None, start_date=None, end_date=None, keyword=None, download_type='all', records=None)",
+   "Description": "Build a metadata record describing a pull. The API key is deliberately *not* a parameter and never appears here.",
+   "Parameters": ""
+  },
+  {
+   "Name": "write_json",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "write_json(records, filename)",
+   "Description": "Write records as a JSON array.",
+   "Parameters": "records, filename"
+  },
+  {
+   "Name": "write_csv",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "write_csv(records, filename)",
+   "Description": "Write records as CSV using the core fields as columns.",
+   "Parameters": "records, filename"
+  },
+  {
+   "Name": "write_xml",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "write_xml(records, filename)",
+   "Description": "Write records as XML: a ``<comments>`` root with ``<comment>`` children.",
+   "Parameters": "records, filename"
+  },
+  {
+   "Name": "format_for_filename",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "format_for_filename(filename)",
+   "Description": "Return the output format (``json``/``csv``/``xml``) implied by ``filename``.",
+   "Parameters": "filename"
+  },
+  {
+   "Name": "write_output",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "write_output(records, filename)",
+   "Description": "Dispatch to the correct writer based on the filename extension.",
+   "Parameters": "records, filename"
+  },
+  {
+   "Name": "write_metadata",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "write_metadata(meta, filename)",
+   "Description": "Write a metadata record as a JSON sidecar file.",
+   "Parameters": "meta, filename"
+  },
+  {
+   "Name": "metadata_filename",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "metadata_filename(output_filename)",
+   "Description": "Derive the metadata sidecar filename from an output filename. ``cms.csv`` -> ``cms.metadata.json``",
+   "Parameters": "output_filename"
+  },
+  {
+   "Name": "main",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "main(argv=None)",
+   "Description": "Command-line entry point.",
+   "Parameters": "argv"
+  },
+  {
+   "Name": "runSQLServerQuery",
+   "Kind": "module",
+   "File": "src/py/runSQLServerQuery.py",
+   "Usage": "from src.py.runSQLServerQuery import runSQLServerQuery",
+   "Description": "Run a SQL Server query against a LOB catalog using Windows Integrated Security and return the result set.",
+   "Parameters": ""
+  },
+  {
+   "Name": "importOdbcModule",
+   "Kind": "function",
+   "File": "src/py/runSQLServerQuery.py",
+   "Usage": "importOdbcModule()",
+   "Description": "Import the first available ODBC module. Parameters: none.",
+   "Parameters": ""
+  },
+  {
+   "Name": "buildConnectionString",
+   "Kind": "function",
+   "File": "src/py/runSQLServerQuery.py",
+   "Usage": "buildConnectionString(LOB_Catalog, DataSource, Driver=DEFAULT_ODBC_DRIVER, TrustServerCertificate=True)",
+   "Description": "Build the ODBC connection string (Integrated Security, no password). Parameters: LOB_Catalog (str) - Initial Catalog / database name.",
+   "Parameters": "LOB_Catalog, DataSource, Driver, TrustServerCertificate"
+  },
+  {
+   "Name": "toDataFrame",
+   "Kind": "function",
+   "File": "src/py/runSQLServerQuery.py",
+   "Usage": "toDataFrame(rows, columns)",
+   "Description": "Build a pandas DataFrame from the result set. Parameters: rows (list[dict]) - from the cursor.",
+   "Parameters": "rows, columns"
+  },
+  {
+   "Name": "runSQLServerQuery",
+   "Kind": "function",
+   "File": "src/py/runSQLServerQuery.py",
+   "Usage": "runSQLServerQuery(SQL_Statement, LOB_Catalog, DataSource=None, OutputCsvPath=None, Driver=DEFAULT_ODBC_DRIVER, TimeoutSeconds=300, AsDataFrame=True)",
+   "Description": "Execute a SQL Server query and return its rows. Parameters: SQL_Statement (str) - REQUIRED query text, exactly what the SAS version passes as &query.",
+   "Parameters": "SQL_Statement, LOB_Catalog, DataSource, OutputCsvPath, Driver, TimeoutSeconds, AsDataFrame"
+  },
+  {
+   "Name": "scanFileSystem",
+   "Kind": "module",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "from src.py.scanFileSystem import scanFileSystem",
+   "Description": "Scan one or more directory roots for keyword matches in text files and emit one row per MATCH, with surrounding context lines and token extraction. Optionally parses structured performance metrics from log files via an opt-in metric profile, which adds an Excel sheet.",
+   "Parameters": ""
+  },
+  {
+   "Name": "parseDuration",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "parseDuration(raw)",
+   "Description": "Parse a duration string into seconds. Parameters: raw (str) - \"0.05\", \"1.20 seconds\", \"1:03.05\" (mm:ss) or \"1:00:30.00\" (hh:mm:ss).",
+   "Parameters": "raw"
+  },
+  {
+   "Name": "isNumericToken",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "isNumericToken(token)",
+   "Description": "True when a token looks numeric (allows $ , . % and a sign).",
+   "Parameters": "token"
+  },
+  {
+   "Name": "extractTokens",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "extractTokens(line, keyword, nthAfter, nthBefore, numericAfter)",
+   "Description": "Pull the requested tokens out of the matched line. Parameters: line (str) - the full matched line.",
+   "Parameters": "line, keyword, nthAfter, nthBefore, numericAfter"
+  },
+  {
+   "Name": "normalizePathText",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "normalizePathText(text)",
+   "Description": "Lowercase, forward-slashed, trailing-slash-free form for comparison.",
+   "Parameters": "text"
+  },
+  {
+   "Name": "isFolderExcluded",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "isFolderExcluded(path, exclusions)",
+   "Description": "True when an ancestor directory segment or a full-path prefix matches. Parameters: path (Path) - the candidate file.",
+   "Parameters": "path, exclusions"
+  },
+  {
+   "Name": "parseDateBoundary",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "parseDateBoundary(raw, endOfDay)",
+   "Description": "Parse an inclusive date bound. Parameters: raw (str) - YYYY-MM-DD or ISO datetime; None/'' returns None.",
+   "Parameters": "raw, endOfDay"
+  },
+  {
+   "Name": "readTextLines",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "readTextLines(path)",
+   "Description": "Read a file as lines: UTF-8, then latin-1, then UTF-8 with replacement. Parameters: path (Path).",
+   "Parameters": "path"
+  },
+  {
+   "Name": "iterCandidateFiles",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "iterCandidateFiles(roots, recurse)",
+   "Description": "List every file under the roots. Parameters: roots (sequence[str]) - directory roots; missing ones are logged, skipped.",
+   "Parameters": "roots, recurse"
+  },
+  {
+   "Name": "parseMetricProfile",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "parseMetricProfile(profile, lines, fullPath, programName)",
+   "Description": "Dispatch to the extractor named by a profile. Parameters: profile (dict) - a METRIC_PROFILES entry.",
+   "Parameters": "profile, lines, fullPath, programName"
+  },
+  {
+   "Name": "extractSasLogMetrics",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "extractSasLogMetrics(profile, lines, fullPath, programName)",
+   "Description": "Extract step timings from a SAS log. Parameters: as parseMetricProfile.",
+   "Parameters": "profile, lines, fullPath, programName"
+  },
+  {
+   "Name": "blankSasComments",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "blankSasComments(lines)",
+   "Description": "Blank out SAS comment text, keeping every line and column in place. Parameters: lines (sequence) - the file's lines.",
+   "Parameters": "lines"
+  },
+  {
+   "Name": "joinLibnameStatement",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "joinLibnameStatement(lines, start, offset, maxLines)",
+   "Description": "Join a LIBNAME statement from its first line to its terminating ';'. Parameters: lines (sequence) - the file's lines.",
+   "Parameters": "lines, start, offset, maxLines"
+  },
+  {
+   "Name": "extractAccessDbUsage",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "extractAccessDbUsage(profile, lines, fullPath, programName)",
+   "Description": "Inventory LIBNAMEs pointing at Microsoft Access files, and their use. Parameters: as parseMetricProfile.",
+   "Parameters": "profile, lines, fullPath, programName"
+  },
+  {
+   "Name": "defaultOutputName",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "defaultOutputName(directory=None)",
+   "Description": "Build scan_YYYYMMDD_HHMMSS.csv, optionally inside `directory`.",
+   "Parameters": "directory"
+  },
+  {
+   "Name": "isWritable",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "isWritable(path)",
+   "Description": "Probe whether `path` can be opened for writing. Parameters: path (str) - the candidate output file.",
+   "Parameters": "path"
+  },
+  {
+   "Name": "resolveWritableTarget",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "resolveWritableTarget(path)",
+   "Description": "Return a path the scan can actually write to. Parameters: path (str) - the requested output file.",
+   "Parameters": "path"
+  },
+  {
+   "Name": "resolveOutputPath",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "resolveOutputPath(raw)",
+   "Description": "Resolve the output target; a directory auto-names a timestamped CSV. Parameters: raw (str) - a file path, a directory, or ''.",
+   "Parameters": "raw"
+  },
+  {
+   "Name": "writeExcel",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "writeExcel(matchRows, metricRows, outputPath, metricColumns=None)",
+   "Description": "Write matches (and metrics, when present) to an .xlsx workbook. Parameters: matchRows (list[dict]) - rows for the Matches sheet.",
+   "Parameters": "matchRows, metricRows, outputPath, metricColumns"
+  },
+  {
+   "Name": "scanFileSystem",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "scanFileSystem(input_folder_root, extract_keyword, output_file_path=None, file_extensions=('log', 'txt', 'sas'), include_subdirectories=True, folder_exclusion_list=(), file_exclusion_list=(), lines_above=5, lines_below=5, nth_token_after=1, nth_token_before=1, numeric_token_after=1, date_from=None, date_to=None, date_field='modified', metric_profile='none')",
+   "Description": "Scan directory roots for keyword matches; one result row per match. Parameters: input_folder_root - REQUIRED root path(s); list or ';'-string.",
+   "Parameters": "input_folder_root, extract_keyword, output_file_path, file_extensions, include_subdirectories, folder_exclusion_list, file_exclusion_list, lines_above, lines_below, nth_token_after, nth_token_before, numeric_token_after, date_from, date_to, date_field, metric_profile"
+  },
+  {
+   "Name": "buildArgParser",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "buildArgParser()",
+   "Description": "Build the command-line parser. Parameters: none.",
+   "Parameters": ""
+  },
+  {
+   "Name": "main",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "main(argv=None)",
+   "Description": "CLI entry point. Parameters: argv (sequence[str]).",
+   "Parameters": "argv"
+  },
+  {
+   "Name": "sendEmail",
+   "Kind": "module",
+   "File": "src/py/sendEmail.py",
+   "Usage": "from src.py.sendEmail import sendEmail",
+   "Description": "Send email alerts over SMTP, used to notify operators when a pipeline or scan completes or fails.",
+   "Parameters": ""
+  },
+  {
+   "Name": "escapeHtml",
+   "Kind": "function",
+   "File": "src/py/sendEmail.py",
+   "Usage": "escapeHtml(value)",
+   "Description": "Escape a value for HTML text content. Parameters: value (any) - None becomes an empty string.",
+   "Parameters": "value"
+  },
+  {
+   "Name": "recipientFirstName",
+   "Kind": "function",
+   "File": "src/py/sendEmail.py",
+   "Usage": "recipientFirstName(To)",
+   "Description": "Work out what to call the first recipient. Parameters: To (list|str) - recipient(s), \"Display Name <address>\" or bare.",
+   "Parameters": "To"
+  },
+  {
+   "Name": "corporateBody",
+   "Kind": "function",
+   "File": "src/py/sendEmail.py",
+   "Usage": "corporateBody(To, Message, ReportPath='', Closing='Regards,', Signature=DEFAULT_SIGNATURE, Confidentiality=DEFAULT_CONFIDENTIALITY)",
+   "Description": "Build an HTML body in the corporate house style. Parameters: To (list|str) - recipients; the first one's display name becomes the greeting.",
+   "Parameters": "To, Message, ReportPath, Closing, Signature, Confidentiality"
+  },
+  {
+   "Name": "normalizeAddresses",
+   "Kind": "function",
+   "File": "src/py/sendEmail.py",
+   "Usage": "normalizeAddresses(entries)",
+   "Description": "Tidy each \"Display Name <address>\" entry without losing the name. Parameters: entries (sequence) - raw address strings.",
+   "Parameters": "entries"
+  },
+  {
+   "Name": "sendEmail",
+   "Kind": "function",
+   "File": "src/py/sendEmail.py",
+   "Usage": "sendEmail(To, From, Subject, Body, SmtpServer=None, Port=None, Html=False, Urgent=False, Attachments=(), UrgentFlag=DEFAULT_URGENT_FLAG)",
+   "Description": "Send an email alert over SMTP. Parameters: To (list|str) - REQUIRED recipient(s); ';'-delimited string allowed, each optionally \"Display Name <address>\".",
+   "Parameters": "To, From, Subject, Body, SmtpServer, Port, Html, Urgent, Attachments, UrgentFlag"
+  },
+  {
+   "Name": "testWorkload",
+   "Kind": "module",
+   "File": "src/py/testWorkload.py",
+   "Usage": "from src.py.testWorkload import testWorkload",
+   "Description": "Measure how an environment scales as a workload grows. Builds a synthetic dataset in increasing steps up to a stated maximum, timing the build and a function run at every step, and reports whether the cost per unit of data stayed flat or got worse.",
+   "Parameters": ""
+  },
+  {
+   "Name": "columnPlan",
+   "Kind": "function",
+   "File": "src/py/testWorkload.py",
+   "Usage": "columnPlan(ColumnCount)",
+   "Description": "Decide the name and type of each column. Parameters: ColumnCount (int) - how many columns.",
+   "Parameters": "ColumnCount"
+  },
+  {
+   "Name": "buildDataset",
+   "Kind": "function",
+   "File": "src/py/testWorkload.py",
+   "Usage": "buildDataset(Rows, Plan, Seed=42)",
+   "Description": "Build a synthetic dataset as a dict of column lists. Parameters: Rows (int) - how many rows.",
+   "Parameters": "Rows, Plan, Seed"
+  },
+  {
+   "Name": "toFrame",
+   "Kind": "function",
+   "File": "src/py/testWorkload.py",
+   "Usage": "toFrame(data)",
+   "Description": "Return a pandas DataFrame when pandas is installed, else the dict. Parameters: data (dict) - from buildDataset().",
+   "Parameters": "data"
+  },
+  {
+   "Name": "measureMemoryMb",
+   "Kind": "function",
+   "File": "src/py/testWorkload.py",
+   "Usage": "measureMemoryMb(dataset)",
+   "Description": "Measure how much memory the dataset occupies, in MB. Parameters: dataset - a DataFrame or a dict of lists.",
+   "Parameters": "dataset"
+  },
+  {
+   "Name": "measureCsvMb",
+   "Kind": "function",
+   "File": "src/py/testWorkload.py",
+   "Usage": "measureCsvMb(dataset)",
+   "Description": "Measure the size the dataset would be as CSV, in MB. Parameters: dataset - a DataFrame or a dict of lists.",
+   "Parameters": "dataset"
+  },
+  {
+   "Name": "defaultWorkload",
+   "Kind": "function",
+   "File": "src/py/testWorkload.py",
+   "Usage": "defaultWorkload(dataset)",
+   "Description": "Group by the first code column and total the first amount column. Parameters: dataset - a DataFrame or a dict of lists.",
+   "Parameters": "dataset"
+  },
+  {
+   "Name": "stepSizes",
+   "Kind": "function",
+   "File": "src/py/testWorkload.py",
+   "Usage": "stepSizes(RowCount, ColumnCount, Increment, ScaleBy)",
+   "Description": "Work out the (rows, columns) to test at each step. Parameters: RowCount, ColumnCount (int) - the 100% dimensions.",
+   "Parameters": "RowCount, ColumnCount, Increment, ScaleBy"
+  },
+  {
+   "Name": "describeEnvironment",
+   "Kind": "function",
+   "File": "src/py/testWorkload.py",
+   "Usage": "describeEnvironment()",
+   "Description": "Describe the machine the measurements came from. Parameters: none.",
+   "Parameters": ""
+  },
+  {
+   "Name": "testWorkload",
+   "Kind": "function",
+   "File": "src/py/testWorkload.py",
+   "Usage": "testWorkload(RowCount, ColumnCount, Increment=10, Work=None, ScaleBy='rows', Repeats=1, Seed=42, MeasureCsv=False, AsDataFrame=True, Label='')",
+   "Description": "Measure how build time and work time grow as a dataset grows. Parameters: RowCount (int) - REQUIRED rows at 100%.",
+   "Parameters": "RowCount, ColumnCount, Increment, Work, ScaleBy, Repeats, Seed, MeasureCsv, AsDataFrame, Label"
+  },
+  {
+   "Name": "buildArgParser",
+   "Kind": "function",
+   "File": "src/py/testWorkload.py",
+   "Usage": "buildArgParser()",
+   "Description": "Build the command-line parser. Parameters: none.",
+   "Parameters": ""
+  },
+  {
+   "Name": "main",
+   "Kind": "function",
+   "File": "src/py/testWorkload.py",
+   "Usage": "main(argv=None)",
+   "Description": "CLI entry point. Parameters: argv (sequence[str]).",
+   "Parameters": "argv"
+  },
+  {
+   "Name": "zipFolder",
+   "Kind": "module",
+   "File": "src/py/zipFolder.py",
+   "Usage": "from src.py.zipFolder import zipFolder",
+   "Description": "Zip a folder together with a list of accompanying files into a single archive, for packaging or distribution.",
+   "Parameters": ""
+  },
+  {
+   "Name": "zipFolder",
+   "Kind": "function",
+   "File": "src/py/zipFolder.py",
+   "Usage": "zipFolder(FolderToZip, OutputZipPath, AccompanyFiles=())",
+   "Description": "Archive a folder plus extra files into one .zip. Parameters: FolderToZip (str) - REQUIRED folder to archive; stored under its own basename inside the zip.",
+   "Parameters": "FolderToZip, OutputZipPath, AccompanyFiles"
+  }
+ ],
+ "sas": [
+  {
+   "Name": "cgsResetArgs",
+   "Kind": "macro",
+   "File": "src/sas/cgsCore.sas",
+   "Usage": "%cgsResetArgs()",
+   "Description": "Start a fresh argument list. Call once per function invocation.",
+   "Parameters": ""
+  },
+  {
+   "Name": "cgsAddArg",
+   "Kind": "macro",
+   "File": "src/sas/cgsCore.sas",
+   "Usage": "%cgsAddArg(name=, value=, always=)",
+   "Description": "Record one argument for the pending call. name - the switch, e.g. -OutputFilePath or --output-file-path value - the value; when blank the argument is omitted unless always=1 always - 1 to emit the switch even with a blank value (flags) Arguments are held in INDEXED macro variables -- CGS_ARGNAME1, CGS_ARGVAL1, CGS_ARGNAME2, ...",
+   "Parameters": "name, value, always"
+  },
+  {
+   "Name": "cgsRun",
+   "Kind": "macro",
+   "File": "src/sas/cgsCore.sas",
+   "Usage": "%cgsRun(engine=, script=, taskname=, ...)  /* 4 parameters */",
+   "Description": "Launch `script` under `engine` (ps|py) with the pending CGS_ARGS. Returns the interpreter exit code in the macro variable CGS_RC. debug=1 builds and prints the .bat WITHOUT executing it.",
+   "Parameters": "engine, script, taskname, debug"
+  },
+  {
+   "Name": "scanFileSystem",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%scanFileSystem(input_folder_root=, extract_keyword=, ...)  /* 18 parameters */",
+   "Description": "Scan directory roots for keyword matches; one output row per MATCH. Emits SourceDir, FileName, Line, LinesAbove, LinesBelow, FullPath, LineNumber, Keyword, ExtractedString, NthTokenAfter, NthTokenBefore, NumericTokenAfter, LastToken, FirstToken, FileTimestamp, extension, file_size_bytes, created_time, modified_time, accessed_time, scanned_at. When metric_profile is set, EXCEL output is produced (announced in the log) with a second sheet of structured metrics.",
+   "Parameters": "input_folder_root, extract_keyword, output_file_path, file_extensions, include_subdirectories, folder_exclusion_list, file_exclusion_list, lines_above, lines_below, nth_token_after, nth_token_before, numeric_token_after, date_from, date_to, date_field, metric_profile, engine, debug"
+  },
+  {
+   "Name": "runSQLServerQuery",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%runSQLServerQuery(SQL_Statement=, LOB_Catalog=, ...)  /* 6 parameters */",
+   "Description": "Run a SQL Server query using Windows Integrated Security -- the direct equivalent of the PROC SQL / connect to oledb pass-through block. No password is handled, stored or logged. Use in claims processing: pull a claims or denial extract from the LOB data mart into CSV without a manual export step.",
+   "Parameters": "SQL_Statement, LOB_Catalog, DataSource, OutputCsvPath, engine, debug"
+  },
+  {
+   "Name": "formatData",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%formatData(InputPath=, OutputExcelPath=, ...)  /* 10 parameters */",
+   "Description": "Render a CSV *or an Excel workbook* as a styled Excel workbook with a SAS ODS look and feel: navy banner, blue header row, zebra striping. Renamed from formatCSV, which now reads .xlsx as well as .csv -- \"CSV\" had stopped describing what it does. %formatCSV still works and forwards here.",
+   "Parameters": "InputPath, OutputExcelPath, FormatType, SheetName, Title, InputSheet, HeaderRow, InputCsvPath, engine, debug"
+  },
+  {
+   "Name": "formatCSV",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%formatCSV(InputCsvPath=, OutputExcelPath=, ...)  /* 10 parameters */",
+   "Description": "DEPRECATED alias for %formatData, kept because this name is in running jobs and in the training handouts. It reads .xlsx too -- it is the same macro underneath.",
+   "Parameters": "InputCsvPath, OutputExcelPath, FormatType, SheetName, Title, InputSheet, HeaderRow, InputPath, engine, debug"
+  },
+  {
+   "Name": "cgsFormatCsvOds",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%cgsFormatCsvOds(InputCsvPath=, OutputExcelPath=, ...)  /* 6 parameters */",
+   "Description": "The ODS1 renderer behind %formatCSV(FormatType=ODS1). Reads the CSV with a DATA step and writes the workbook with ODS EXCEL, so the whole job stays inside SAS. Colours match FORMAT_STYLES \"corporate\" in the Python twin: banner 1F3864, header 2E75B6, stripe DCE6F1.",
+   "Parameters": "InputCsvPath, OutputExcelPath, SheetName, Title, ColumnLength, debug"
+  },
+  {
+   "Name": "downloadBulkFiles",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%downloadBulkFiles(InputCsvPath=, OutputFolder=, ...)  /* 7 parameters */",
+   "Description": "Download every file listed in a CSV link column. Cells may be BLANK, a single URL, or several joined by '|'. Blank cells are skipped, a failed download is logged and the run continues.",
+   "Parameters": "InputCsvPath, OutputFolder, LinkColumn, IdColumn, Overwrite, engine, debug"
+  },
+  {
+   "Name": "formatExcel",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%formatExcel(ExcelPath=, SheetName=, OutputPath=, ...)  /* 12 parameters */",
+   "Description": "Turn one worksheet into a formatted status report for management. THE OUTPUT EXTENSION PICKS THE RENDERER: .docx Word -- native, needs no Office on the server .html web page -- native, prints to PDF from any browser .pdf PDF -- NEEDS MICROSOFT WORD installed, because PowerShell cannot write a PDF on its own With no Word, a .pdf request STOPS and says so. Set OnWordMissing=html to accept a web page instead; the swap is then your decision, not a surprise in the output folder.",
+   "Parameters": "ExcelPath, SheetName, OutputPath, Columns, format_name, Title, Subtitle, HeaderRow, OnWordMissing, MaxCellLength, engine, debug"
+  },
+  {
+   "Name": "sendEmail",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%sendEmail(To=, From=, Subject=, Body=, ...)  /* 11 parameters */",
+   "Description": "Send an email alert over SMTP. Multiple recipients allowed in To. HOW TO FORMAT AN EMAIL ADDRESSES Give every address a real name so the recipient sees it in their inbox: To=%str(Al Cordoba <al.cordoba@cgsadmin.com>) The form is Display Name <address>.",
+   "Parameters": "To, From, Subject, Body, SmtpServer, Port, Html, Urgent, UrgentFlag, engine, debug"
+  },
+  {
+   "Name": "convertSAS2Pandas",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%convertSAS2Pandas(InputSas7bdatPath=, OutputPath=, ...)  /* 4 parameters */",
+   "Description": "Convert a sas7bdat data set to a pandas-readable file. NOTE: this is the one function that cannot be standard-library only -- sas7bdat is a proprietary binary format, so pandas is required. Use in claims processing: bring a SAS claims extract into the Python or Snowflake side of the stack without a manual export.",
+   "Parameters": "InputSas7bdatPath, OutputPath, engine, debug"
+  },
+  {
+   "Name": "copyExcelSheet2CSV",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%copyExcelSheet2CSV(InputExcelPath=, SheetName=, OutputCsvPath=, ...)  /* 6 parameters */",
+   "Description": "Export one Excel worksheet to CSV, validating FIRST and stopping if the sheet is not shaped for flat output (missing, empty, blank or duplicate headers, merged header cells). Use in claims processing: convert a hand-maintained reference workbook (fee schedules, denial-code mappings) into pipeline-ready CSV.",
+   "Parameters": "InputExcelPath, SheetName, OutputCsvPath, HeaderRow, engine, debug"
+  },
+  {
+   "Name": "collectSystemMetrics",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%collectSystemMetrics(OutputCsvPath=, ...)  /* 5 parameters */",
+   "Description": "Gather host metrics into a CSV time series, failing gracefully: a metric unavailable on this server is recorded blank and the run still succeeds. Use in claims processing: sample the SAS/ETL server during a nightly run to correlate slow steps with CPU, memory or disk pressure.",
+   "Parameters": "OutputCsvPath, ServerName, WriteMode, engine, debug"
+  },
+  {
+   "Name": "zipFolder",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%zipFolder(FolderToZip=, OutputZipPath=, ...)  /* 5 parameters */",
+   "Description": "Archive a folder plus a list of accompanying files into one .zip. Use in claims processing: bundle a month of scan output, the formatted Excel report and the run log for records retention or hand-off.",
+   "Parameters": "FolderToZip, OutputZipPath, AccompanyFiles, engine, debug"
+  },
+  {
+   "Name": "runFilescanPipeline",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%runFilescanPipeline(input_folder_root=, extract_keyword=, output_file_path=, ...)  /* 11 parameters */",
+   "Description": "End-to-end pipeline: scanFileSystem -> formatCSV -> sendEmail. Use in claims processing: nightly sweep of SAS job logs for timing and error keywords, delivered to the operations mailbox as a workbook. THE TWO ENGINES TAKE DIFFERENT FLAG SPELLINGS, so this macro branches exactly as %scanFileSystem does: PowerShell reads -underscored names from its param() block, Python reads --hyphenated ones from argparse.",
+   "Parameters": "input_folder_root, extract_keyword, output_file_path, excel_output_path, metric_profile, email_to, email_from, email_subject, format_type, engine, debug"
+  },
+  {
+   "Name": "logConnection",
+   "Kind": "macro",
+   "File": "src/sas/logConnection.sas",
+   "Usage": "%logConnection(output_file_path=, ...)  /* 6 parameters */",
+   "Description": "Sample the connections to a TCP port on this server and append them to a CSV. Each sample records the connection state and the client address and port, or State=none when nothing is connected. Use in claims processing: when analysts report Enterprise Guide disconnects, run it before and after a KeepAlive change to show whether idle sessions now survive.",
+   "Parameters": "port, interval_seconds, duration_minutes, output_file_path, client_ip, debug"
+  },
+  {
+   "Name": "logEGProcess",
+   "Kind": "macro",
+   "File": "src/sas/logEGProcess.sas",
+   "Usage": "%logEGProcess(output_file_path=, ...)  /* 7 parameters */",
+   "Description": "Capture the SAS log of an Enterprise Guide process flow into a file. START redirects the session log to the file and writes a header. STOP restores the log, writes a footer with the ERROR and WARNING counts and the elapsed time, and puts the log options back.",
+   "Parameters": "action, output_file_path, append, verbose, replay, label, debug"
+  }
+ ],
+ "all": [
+  {
+   "Name": "Get-CgsUtilsBanner",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Get-CgsUtilsBanner",
+   "Description": "One line describing the cgsUtils.ps1 that actually loaded.",
+   "Parameters": "",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Get-ProjectRoot",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Get-ProjectRoot",
+   "Description": "Return the cgs_ai project root (folder holding __init__.py).",
+   "Parameters": "",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Import-DotEnv",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Import-DotEnv -EnvPath <value>",
+   "Description": "Read the project .env into a hashtable.",
+   "Parameters": "EnvPath",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Get-CgsConfig",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Get-CgsConfig -Key <value> -Default <value> -Required <value>",
+   "Description": "Fetch one configuration value from .env / environment.",
+   "Parameters": "Key, Default, Required",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Write-CgsLog",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Write-CgsLog -Level <value> -Message <value>",
+   "Description": "Write a timestamped line, matching the Python log format.",
+   "Parameters": "Level, Message",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Write-CgsInfo",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Write-CgsInfo -Message <value>",
+   "Description": "Internal helper.",
+   "Parameters": "Message",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Write-CgsWarn",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Write-CgsWarn -Message <value>",
+   "Description": "Internal helper.",
+   "Parameters": "Message",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Write-CgsError",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Write-CgsError -Message <value>",
+   "Description": "Internal helper.",
+   "Parameters": "Message",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "ConvertTo-CgsList",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "ConvertTo-CgsList -Value <value>",
+   "Description": "Normalize a list parameter to a string array.",
+   "Parameters": "Value",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "ConvertTo-CgsBool",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "ConvertTo-CgsBool -Value <value>",
+   "Description": "Parse a boolean-ish string.",
+   "Parameters": "Value",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Format-CgsCell",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Format-CgsCell -Value <value>",
+   "Description": "Render a value the way Python's csv writer does.",
+   "Parameters": "Value",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "ConvertTo-CgsCsvField",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "ConvertTo-CgsCsvField -Value <value>",
+   "Description": "Minimal CSV quoting matching Python's csv module defaults.",
+   "Parameters": "Value",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Test-CgsWritable",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Test-CgsWritable -Target <value>",
+   "Description": "Probe whether a path can be opened for writing.",
+   "Parameters": "Target",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Resolve-CgsWritableTarget",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Resolve-CgsWritableTarget -Target <value>",
+   "Description": "Return a path the caller can actually write to.",
+   "Parameters": "Target",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Assert-CgsWritable",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Assert-CgsWritable -Target <value>",
+   "Description": "Backward-compatible shim for callers written before the split.",
+   "Parameters": "Target",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Write-CgsCsv",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Write-CgsCsv -Rows <value> -Columns <value> -Target <value>",
+   "Description": "Write rows to UTF-8 CSV with no BOM (matches Python output).",
+   "Parameters": "Rows, Columns, Target",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "ConvertTo-CgsXmlText",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "ConvertTo-CgsXmlText -Value <value>",
+   "Description": "Escape a value for XML text content.",
+   "Parameters": "Value",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Get-CgsColumnRef",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Get-CgsColumnRef -Index <value>",
+   "Description": "Convert a 1-based column number to letters (1 -> A, 27 -> AA).",
+   "Parameters": "Index",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Get-CgsSafeSheetName",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Get-CgsSafeSheetName -Name <value> -Used <value>",
+   "Description": "Make a worksheet name Excel accepts, unique in the workbook.",
+   "Parameters": "Name, Used",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "New-CgsXlsxSheetXml",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "New-CgsXlsxSheetXml -Columns <value> -Rows <value>",
+   "Description": "Build one xl/worksheets/sheetN.xml.",
+   "Parameters": "Columns, Rows",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Write-CgsXlsx",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Write-CgsXlsx -Sheets <value> -Path <value>",
+   "Description": "Write a multi-sheet .xlsx with no third-party module.",
+   "Parameters": "Sheets, Path",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Get-CgsColumnIndex",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Get-CgsColumnIndex -CellRef <value>",
+   "Description": "Convert a cell reference to a 0-based column index (AA3 -> 26).",
+   "Parameters": "CellRef",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Read-CgsXlsxGrid",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Read-CgsXlsxGrid -Path <value> -Sheet <value>",
+   "Description": "Read one worksheet as a grid of strings, with no add-in.",
+   "Parameters": "Path, Sheet",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Get-CgsHeaderRow",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Get-CgsHeaderRow -Grid <value>",
+   "Description": "Work out which row of a grid holds the column headers.",
+   "Parameters": "Grid",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Read-CgsXlsxSheet",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Read-CgsXlsxSheet -Path <value> -Sheet <value> -HeaderRow <value>",
+   "Description": "Read one worksheet as objects keyed by column header.",
+   "Parameters": "Path, Sheet, HeaderRow",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Get-CgsTimestampSuffix",
+   "Kind": "function",
+   "File": "src/ps/cgsUtils.ps1",
+   "Usage": "Get-CgsTimestampSuffix",
+   "Description": "Current time as yyyyMMdd_HHmmss for generated filenames.",
+   "Parameters": "",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "collectSystemMetrics",
+   "Kind": "script",
+   "File": "src/ps/collectSystemMetrics.ps1",
+   "Usage": ".\\collectSystemMetrics.ps1 -OutputCsvPath <value> -ServerName <value> -WriteMode <value>",
+   "Description": "Collect as many host metrics as the platform allows and append or overwrite them in a CSV time series.",
+   "Parameters": "OutputCsvPath, ServerName, WriteMode",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Invoke-SafeProbe",
+   "Kind": "function",
+   "File": "src/ps/collectSystemMetrics.ps1",
+   "Usage": "Invoke-SafeProbe -Probe <value> -Label <value> -Errors <value>",
+   "Description": "Run one probe, recording rather than raising on failure.",
+   "Parameters": "Probe, Label, Errors",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Invoke-Main",
+   "Kind": "function",
+   "File": "src/ps/collectSystemMetrics.ps1",
+   "Usage": "Invoke-Main",
+   "Description": "Gather metrics and write the CSV.",
+   "Parameters": "",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "convertSAS2Pandas",
+   "Kind": "script",
+   "File": "src/ps/convertSAS2Pandas.ps1",
+   "Usage": ".\\convertSAS2Pandas.ps1 -InputSas7bdatPath <value> -OutputPath <value> -PythonExe <value> -Encoding <value>",
+   "Description": "Convert a sas7bdat data set to a pandas-readable file.",
+   "Parameters": "InputSas7bdatPath, OutputPath, PythonExe, Encoding",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Invoke-Main",
+   "Kind": "function",
+   "File": "src/ps/convertSAS2Pandas.ps1",
+   "Usage": "Invoke-Main",
+   "Description": "Delegate to the Python twin.",
+   "Parameters": "",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "copyExcelSheet2CSV",
+   "Kind": "script",
+   "File": "src/ps/copyExcelSheet2CSV.ps1",
+   "Usage": ".\\copyExcelSheet2CSV.ps1 -InputExcelPath <value> -SheetName <value> -OutputCsvPath <value> -HeaderRow <value>",
+   "Description": "Export one Excel worksheet to CSV, refusing to proceed when the sheet is not shaped for flat output.",
+   "Parameters": "InputExcelPath, SheetName, OutputCsvPath, HeaderRow",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Invoke-Main",
+   "Kind": "function",
+   "File": "src/ps/copyExcelSheet2CSV.ps1",
+   "Usage": "Invoke-Main",
+   "Description": "Validate then export.",
+   "Parameters": "",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "downloadBulkFiles",
+   "Kind": "script",
+   "File": "src/ps/downloadBulkFiles.ps1",
+   "Usage": ".\\downloadBulkFiles.ps1 -InputCsvPath <value> -OutputFolder <value> -LinkColumn <value> -IdColumn <value> ... (6 parameters)",
+   "Description": "Download every attachment referenced by a CSV column of HTTP links (e.g. regulations.gov comment attachments).",
+   "Parameters": "InputCsvPath, OutputFolder, LinkColumn, IdColumn, Overwrite, TimeoutSeconds",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Invoke-Main",
+   "Kind": "function",
+   "File": "src/ps/downloadBulkFiles.ps1",
+   "Usage": "Invoke-Main",
+   "Description": "Download every link in the CSV column.",
+   "Parameters": "",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "formatCSV",
+   "Kind": "script",
+   "File": "src/ps/formatCSV.ps1",
+   "Usage": ".\\formatCSV.ps1 -InputPath <value> -OutputExcelPath <value> -FormatType <value> -SheetName <value> ... (9 parameters)",
+   "Description": "Backward-compatible shim. formatCSV was renamed to formatData when it learned to read .xlsx as well as .csv; this forwards every call to the new script.",
+   "Parameters": "InputPath, OutputExcelPath, FormatType, SheetName, Title, InputSheet, HeaderRow, Writer, InputCsvPath",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "formatData",
+   "Kind": "script",
+   "File": "src/ps/formatData.ps1",
+   "Usage": ".\\formatData.ps1 -InputPath <value> -OutputExcelPath <value> -FormatType <value> -SheetName <value> ... (9 parameters)",
+   "Description": "Convert a CSV *or an Excel workbook* into a styled Excel workbook with a SAS ODS-style look and feel.",
+   "Parameters": "InputPath, OutputExcelPath, FormatType, SheetName, Title, InputSheet, HeaderRow, Writer, InputCsvPath",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Resolve-CgsFormatType",
+   "Kind": "function",
+   "File": "src/ps/formatData.ps1",
+   "Usage": "Resolve-CgsFormatType -Name <value>",
+   "Description": "Map a FormatType, or an alias, to a FormatStyles key.",
+   "Parameters": "Name",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "ConvertTo-XmlText",
+   "Kind": "function",
+   "File": "src/ps/formatData.ps1",
+   "Usage": "ConvertTo-XmlText -true <value>",
+   "Description": "Escape a value for XML text content.",
+   "Parameters": "true",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Get-ColumnRef",
+   "Kind": "function",
+   "File": "src/ps/formatData.ps1",
+   "Usage": "Get-ColumnRef -Index <value>",
+   "Description": "Convert a 1-based column number to its letters (1 -> A, 27 -> AA).",
+   "Parameters": "Index",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "New-XlsxStylesXml",
+   "Kind": "function",
+   "File": "src/ps/formatData.ps1",
+   "Usage": "New-XlsxStylesXml -Style <value>",
+   "Description": "Build xl/styles.xml for the chosen palette.",
+   "Parameters": "Style",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Write-XlsxNative",
+   "Kind": "function",
+   "File": "src/ps/formatData.ps1",
+   "Usage": "Write-XlsxNative -Rows <value> -Columns <value> -Style <value> -Striped <value>",
+   "Description": "Write a styled .xlsx with no third-party module.",
+   "Parameters": "Rows, Columns, Style, Striped, Banner, Path, Sheet",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Write-XlsxWithModule",
+   "Kind": "function",
+   "File": "src/ps/formatData.ps1",
+   "Usage": "Write-XlsxWithModule -Rows <value> -Columns <value> -Style <value> -Striped <value>",
+   "Description": "Write the workbook using the ImportExcel module.",
+   "Parameters": "Rows, Columns, Style, Striped, Banner, Path, Sheet",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Invoke-Main",
+   "Kind": "function",
+   "File": "src/ps/formatData.ps1",
+   "Usage": "Invoke-Main",
+   "Description": "Style the input into a workbook.",
+   "Parameters": "",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "formatExcel",
+   "Kind": "script",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": ".\\formatExcel.ps1 -ExcelPath <value> -SheetName <value> -OutputPath <value> -Columns <value> ... (14 parameters)",
+   "Description": "Turn one worksheet of an .xlsx into a formatted status report for management -- Word, PDF or HTML -- picking the renderer from the OUTPUT file's extension.",
+   "Parameters": "ExcelPath, SheetName, OutputPath, Columns, format_name, Title, Subtitle, HeaderRow, OnWordMissing, MaxCellLength, ExcludeWhere, IncludeWhere, SortBy, Preflight",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "ConvertTo-HtmlText",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "ConvertTo-HtmlText -Value <value>",
+   "Description": "Escape a value for HTML text content.",
+   "Parameters": "Value",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Resolve-ReportColumn",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Resolve-ReportColumn -Name <value> -Available <value>",
+   "Description": "Match a column name against the sheet's, forgiving case.",
+   "Parameters": "Name, Available",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "ConvertTo-FilterClauses",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "ConvertTo-FilterClauses -Spec <value>",
+   "Description": "Parse \"Column=Value|Value;Column=Value\" into clauses.",
+   "Parameters": "Spec",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Test-RowMatchesClauses",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Test-RowMatchesClauses -Row <value> -Clauses <value>",
+   "Description": "Does this row match ANY clause?",
+   "Parameters": "Row, Clauses",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Select-ReportRows",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Select-ReportRows -Rows <value> -ExcludeWhere <value> -IncludeWhere <value>",
+   "Description": "Keep or drop rows by column value.",
+   "Parameters": "Rows, ExcludeWhere, IncludeWhere",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "ConvertTo-SortKeys",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "ConvertTo-SortKeys -Spec <value>",
+   "Description": "Parse \"Column DESC; Other Column\" into sort keys.",
+   "Parameters": "Spec",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Get-SortRank",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Get-SortRank -Value <value> -Descending <value>",
+   "Description": "Build a sort key that survives a column of mixed types.",
+   "Parameters": "Value, Descending",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Sort-ReportRows",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Sort-ReportRows -Rows <value> -SortBy <value>",
+   "Description": "Sort rows by one or more columns.",
+   "Parameters": "Rows, SortBy",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Select-ReportColumns",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Select-ReportColumns -Rows <value> -Wanted <value>",
+   "Description": "Keep the requested columns, in the requested order.",
+   "Parameters": "Rows, Wanted",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Get-ColumnWidths",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Get-ColumnWidths -Rows <value> -Names <value>",
+   "Description": "Share the page width out between columns by content length.",
+   "Parameters": "Rows, Names",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Limit-CellText",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Limit-CellText -Value <value> -MaxLength <value>",
+   "Description": "Shorten a value for a report, visibly.",
+   "Parameters": "Value, MaxLength",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "New-DocxBytes",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "New-DocxBytes -Rows <value> -Names <value> -Widths <value> -Style <value>",
+   "Description": "Build a .docx as OOXML, with no Word and no add-in.",
+   "Parameters": "Rows, Names, Widths, Style, Striped, Title, Subtitle, Path, MaxLength, Note",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "New-HtmlReport",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "New-HtmlReport -Rows <value> -Names <value> -Style <value> -Striped <value>",
+   "Description": "Write the report as a self-contained web page.",
+   "Parameters": "Rows, Names, Style, Striped, Title, Subtitle, Path, MaxLength, Note",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Test-WordAvailable",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Test-WordAvailable",
+   "Description": "Is Microsoft Word installed and usable from COM?",
+   "Parameters": "",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Find-LibreOffice",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Find-LibreOffice",
+   "Description": "Locate the LibreOffice command line, if it is installed.",
+   "Parameters": "",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Convert-DocxToPdfWithLibreOffice",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Convert-DocxToPdfWithLibreOffice -Executable <value> -DocxPath <value> -PdfPath <value>",
+   "Description": "Save a .docx as .pdf using LibreOffice in headless mode.",
+   "Parameters": "Executable, DocxPath, PdfPath",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Convert-DocxToPdf",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Convert-DocxToPdf -DocxPath <value> -PdfPath <value>",
+   "Description": "Save a .docx as .pdf by driving Word through COM.",
+   "Parameters": "DocxPath, PdfPath",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Invoke-Preflight",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Invoke-Preflight",
+   "Description": "Report what this machine can produce, and change nothing.",
+   "Parameters": "",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Get-WeekCommencing",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Get-WeekCommencing -When <value>",
+   "Description": "The Monday of the week containing a date.",
+   "Parameters": "When",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "ConvertTo-PptxRun",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "ConvertTo-PptxRun -Text <value> -Size <value> -Color <value> -Bold <value>",
+   "Description": "One <a:r> run of text.",
+   "Parameters": "Text, Size, Color, Bold, false, Font",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "New-PptxCell",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "New-PptxCell -Runs <value> -Fill <value> -Align <value> -MarginL <value>",
+   "Description": "One table cell.",
+   "Parameters": "Runs, Fill, Align, MarginL, MarginR",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "New-PptxTable",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "New-PptxTable -Left <value> -Top <value> -Width <value> -Height <value>",
+   "Description": "A table inside a graphicFrame.",
+   "Parameters": "Left, Top, Width, Height, Widths, RowsXml, ShapeId",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "New-PptxTextBox",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "New-PptxTextBox -Left <value> -Top <value> -Width <value> -Height <value>",
+   "Description": "A free-standing text box.",
+   "Parameters": "Left, Top, Width, Height, Runs, Align, ShapeId",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "New-PptxSlideNumber",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "New-PptxSlideNumber -ShapeId <value> -Number <value>",
+   "Description": "The slide-number placeholder, bottom right.",
+   "Parameters": "ShapeId, Number",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Get-StatusRowText",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Get-StatusRowText -Row <value> -Names <value> -MaxLength <value>",
+   "Description": "Collapse one row's columns into \"label: detail\".",
+   "Parameters": "Row, Names, MaxLength",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "New-StatusSlideXml",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "New-StatusSlideXml -Chunk <value> -Names <value> -Title <value> -SubtitleLabel <value>",
+   "Description": "One slide of the corporate_status layout.",
+   "Parameters": "Chunk, Names, Title, SubtitleLabel, FirstId, Number, Style, MaxLength",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "New-GridSlideXml",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "New-GridSlideXml -Chunk <value> -Names <value> -Widths <value> -Title <value>",
+   "Description": "One slide of the DEFAULT pptx layout: the chosen columns.",
+   "Parameters": "Chunk, Names, Widths, Title, Subtitle, Number, Style, Striped, RowHeight, MaxLength",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "New-PptxBytes",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "New-PptxBytes -Rows <value> -Names <value> -Style <value> -Striped <value>",
+   "Description": "Write the report as a PowerPoint deck.",
+   "Parameters": "Rows, Names, Style, Striped, Title, Subtitle, Path, MaxLength, Note, FormatName, UserTitle, UserSubtitle",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Get-RowLines",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Get-RowLines -Length <value> -PerLine <value>",
+   "Description": "Internal helper.",
+   "Parameters": "Length, PerLine",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Write-PptxPackage",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Write-PptxPackage -Slides <value> -Path <value>",
+   "Description": "Zip the slides and the fixed parts into a .pptx.",
+   "Parameters": "Slides, Path",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Invoke-Main",
+   "Kind": "function",
+   "File": "src/ps/formatExcel.ps1",
+   "Usage": "Invoke-Main",
+   "Description": "Read, select, render.",
+   "Parameters": "",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "logConnection",
+   "Kind": "script",
+   "File": "src/ps/logConnection.ps1",
+   "Usage": ".\\logConnection.ps1 -output_file_path <value> -port <value> -interval_seconds <value> -duration_minutes <value> ... (6 parameters)",
+   "Description": "Log the network connections to the SAS Object Spawner port (default 8591) once per interval into a CSV time series, to find WHEN an Enterprise Guide connection disappears (idle timeout, network event or outage).",
+   "Parameters": "output_file_path, port, interval_seconds, duration_minutes, client_ip, server_host",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Test-TcpPort",
+   "Kind": "function",
+   "File": "src/ps/logConnection.ps1",
+   "Usage": "Test-TcpPort -Hostname <value> -Port <value> -TimeoutMs <value>",
+   "Description": "Can this machine open a TCP connection to host:port?",
+   "Parameters": "Hostname, Port, TimeoutMs",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Get-PortConnections",
+   "Kind": "function",
+   "File": "src/ps/logConnection.ps1",
+   "Usage": "Get-PortConnections",
+   "Description": "Connections on the port, in SERVER or CLIENT mode.",
+   "Parameters": "",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Invoke-Main",
+   "Kind": "function",
+   "File": "src/ps/logConnection.ps1",
+   "Usage": "Invoke-Main",
+   "Description": "Sample the port until the duration ends.",
+   "Parameters": "",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "runSQLServerQuery",
+   "Kind": "script",
+   "File": "src/ps/runSQLServerQuery.ps1",
+   "Usage": ".\\runSQLServerQuery.ps1 -SQL_Statement <value> -LOB_Catalog <value> -DataSource <value> -OutputCsvPath <value> ... (6 parameters)",
+   "Description": "Run a SQL Server query against a LOB catalog using Windows Integrated Security and return the result set.",
+   "Parameters": "SQL_Statement, LOB_Catalog, DataSource, OutputCsvPath, Provider, TimeoutSeconds",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Get-CgsConnectionString",
+   "Kind": "function",
+   "File": "src/ps/runSQLServerQuery.ps1",
+   "Usage": "Get-CgsConnectionString -Catalog <value> -Source <value> -ProviderName <value>",
+   "Description": "Build the OLE DB init string (Integrated Security, no password).",
+   "Parameters": "Catalog, Source, ProviderName",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Invoke-Main",
+   "Kind": "function",
+   "File": "src/ps/runSQLServerQuery.ps1",
+   "Usage": "Invoke-Main",
+   "Description": "Connect, execute, return rows.",
+   "Parameters": "",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "scanFileSystem",
+   "Kind": "script",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": ".\\scanFileSystem.ps1 -input_folder_root <value> -extract_keyword <value> -output_file_path <value> -file_extensions <value> ... (16 parameters)",
+   "Description": "Scan one or more directory roots for keyword matches in text files and emit one row per MATCH, with surrounding context lines and token extraction. Optionally parses structured performance metrics from log files via an opt-in metric profile, which adds an Excel sheet.",
+   "Parameters": "input_folder_root, extract_keyword, output_file_path, file_extensions, include_subdirectories, folder_exclusion_list, file_exclusion_list, lines_above, lines_below, nth_token_after, nth_token_before, numeric_token_after, date_from, date_to, date_field, metric_profile",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Get-DurationSeconds",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Get-DurationSeconds -Raw <value>",
+   "Description": "Parse \"0.05\", \"1.20 seconds\", \"1:03.05\" or \"1:00:30.00\".",
+   "Parameters": "Raw",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Test-NumericToken",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Test-NumericToken -Token <value>",
+   "Description": "True when a token looks numeric (allows $ , . % and a sign).",
+   "Parameters": "Token",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Get-TokenExtract",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Get-TokenExtract -Line <value> -Keyword <value> -NthAfter <value> -NthBefore <value>",
+   "Description": "Pull the requested tokens out of a matched line.",
+   "Parameters": "Line, Keyword, NthAfter, NthBefore, NumericAfter",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Test-FolderExcluded",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Test-FolderExcluded -FullPath <value> -Exclusions <value>",
+   "Description": "True when an ancestor segment or full-path prefix matches.",
+   "Parameters": "FullPath, Exclusions",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Read-TextLines",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Read-TextLines -Path <value>",
+   "Description": "Read a file as lines: UTF-8, then latin-1, then replacement.",
+   "Parameters": "Path",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Get-MetricRows",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Get-MetricRows -ProfileDef <value> -Lines <value> -FullPath <value> -ProgramName <value>",
+   "Description": "Dispatch to the extractor named by a profile.",
+   "Parameters": "ProfileDef, Lines, FullPath, ProgramName",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Get-SasLogMetricRows",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Get-SasLogMetricRows -ProfileDef <value> -Lines <value> -FullPath <value> -ProgramName <value>",
+   "Description": "Extract step timings from a SAS log.",
+   "Parameters": "ProfileDef, Lines, FullPath, ProgramName",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Clear-SasComments",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Clear-SasComments -Lines <value>",
+   "Description": "Blank SAS comment text, keeping every line and column.",
+   "Parameters": "Lines",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Join-LibnameStatement",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Join-LibnameStatement -Lines <value> -Start <value> -Offset <value> -MaxLines <value>",
+   "Description": "Join a LIBNAME statement from its first line to its ';'.",
+   "Parameters": "Lines, Start, Offset, MaxLines",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Get-AccessDbRows",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Get-AccessDbRows -ProfileDef <value> -Lines <value> -FullPath <value> -ProgramName <value>",
+   "Description": "Inventory LIBNAMEs pointing at Microsoft Access files.",
+   "Parameters": "ProfileDef, Lines, FullPath, ProgramName",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Write-MatchExcel",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Write-MatchExcel -MatchRows <value> -MetricRows <value> -Target <value> -MetricColumns <value>",
+   "Description": "Write matches (and metrics) to an .xlsx via ImportExcel.",
+   "Parameters": "MatchRows, MetricRows, Target, MetricColumns, script",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Invoke-Main",
+   "Kind": "function",
+   "File": "src/ps/scanFileSystem.ps1",
+   "Usage": "Invoke-Main",
+   "Description": "Validate, crawl, extract and write.",
+   "Parameters": "",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "sendEmail",
+   "Kind": "script",
+   "File": "src/ps/sendEmail.ps1",
+   "Usage": ".\\sendEmail.ps1 -To <value> -From <value> -Subject <value> -Body <value> ... (9 parameters)",
+   "Description": "Send email alerts over SMTP.",
+   "Parameters": "To, From, Subject, Body, SmtpServer, Port, Html, Urgent, UrgentFlag",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Invoke-Main",
+   "Kind": "function",
+   "File": "src/ps/sendEmail.ps1",
+   "Usage": "Invoke-Main",
+   "Description": "Validate and send.",
+   "Parameters": "",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "zipFolder",
+   "Kind": "script",
+   "File": "src/ps/zipFolder.ps1",
+   "Usage": ".\\zipFolder.ps1 -FolderToZip <value> -OutputZipPath <value> -AccompanyFiles <value>",
+   "Description": "Zip a folder plus a list of accompanying files.",
+   "Parameters": "FolderToZip, OutputZipPath, AccompanyFiles",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "Invoke-Main",
+   "Kind": "function",
+   "File": "src/ps/zipFolder.ps1",
+   "Usage": "Invoke-Main",
+   "Description": "Build the archive.",
+   "Parameters": "",
+   "Language": "PowerShell"
+  },
+  {
+   "Name": "collectSystemMetrics",
+   "Kind": "module",
+   "File": "src/py/collectSystemMetrics.py",
+   "Usage": "from src.py.collectSystemMetrics import collectSystemMetrics",
+   "Description": "Collect as many host metrics as the platform allows and append or overwrite them in a CSV time series.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "collectSystemMetrics",
+   "Kind": "function",
+   "File": "src/py/collectSystemMetrics.py",
+   "Usage": "collectSystemMetrics(OutputCsvPath, ServerName=None, WriteMode='append')",
+   "Description": "Gather host metrics and record them in a CSV. Parameters: OutputCsvPath (str) - REQUIRED CSV to write.",
+   "Parameters": "OutputCsvPath, ServerName, WriteMode",
+   "Language": "Python"
+  },
+  {
+   "Name": "convertSAS2Pandas",
+   "Kind": "module",
+   "File": "src/py/convertSAS2Pandas.py",
+   "Usage": "from src.py.convertSAS2Pandas import convertSAS2Pandas",
+   "Description": "Read a SAS sas7bdat data set into a pandas DataFrame and persist it in a portable format.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "convertSAS2Pandas",
+   "Kind": "function",
+   "File": "src/py/convertSAS2Pandas.py",
+   "Usage": "convertSAS2Pandas(InputSas7bdatPath, OutputPath, Encoding='latin-1')",
+   "Description": "Convert a sas7bdat data set to a pandas DataFrame and save it. Parameters: InputSas7bdatPath (str) - REQUIRED path to the .sas7bdat file.",
+   "Parameters": "InputSas7bdatPath, OutputPath, Encoding",
+   "Language": "Python"
+  },
+  {
+   "Name": "copyExcelSheet2CSV",
+   "Kind": "module",
+   "File": "src/py/copyExcelSheet2CSV.py",
+   "Usage": "from src.py.copyExcelSheet2CSV import copyExcelSheet2CSV",
+   "Description": "Export one worksheet of an Excel workbook to CSV, refusing to proceed when the sheet is not shaped for flat output.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "copyExcelSheet2CSV",
+   "Kind": "function",
+   "File": "src/py/copyExcelSheet2CSV.py",
+   "Usage": "copyExcelSheet2CSV(InputExcelPath, SheetName, OutputCsvPath, HeaderRow=1)",
+   "Description": "Export one Excel worksheet to CSV, validating it first. Parameters: InputExcelPath (str) - REQUIRED path to the .xlsx workbook.",
+   "Parameters": "InputExcelPath, SheetName, OutputCsvPath, HeaderRow",
+   "Language": "Python"
+  },
+  {
+   "Name": "copySnowflakeFile2CGS",
+   "Kind": "module",
+   "File": "src/py/copySnowflakeFile2CGS.py",
+   "Usage": "from src.py.copySnowflakeFile2CGS import copySnowflakeFile2CGS",
+   "Description": "Copy a file from a Snowflake workspace or stage to a local or UNC target path, replacing the manual download-and-drag step.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "describeRuntime",
+   "Kind": "function",
+   "File": "src/py/copySnowflakeFile2CGS.py",
+   "Usage": "describeRuntime()",
+   "Description": "Work out where this code is executing. Parameters: none.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "classifySource",
+   "Kind": "function",
+   "File": "src/py/copySnowflakeFile2CGS.py",
+   "Usage": "classifySource(SOURCE_LOCATION)",
+   "Description": "Decide what kind of source location this is. Parameters: SOURCE_LOCATION (str).",
+   "Parameters": "SOURCE_LOCATION",
+   "Language": "Python"
+  },
+  {
+   "Name": "checkTargetReachable",
+   "Kind": "function",
+   "File": "src/py/copySnowflakeFile2CGS.py",
+   "Usage": "checkTargetReachable(TARGET_LOCATION, runtime)",
+   "Description": "Refuse early when the target cannot be reached from here. Parameters: TARGET_LOCATION (str) - the destination.",
+   "Parameters": "TARGET_LOCATION, runtime",
+   "Language": "Python"
+  },
+  {
+   "Name": "resolveWorkspaceLocally",
+   "Kind": "function",
+   "File": "src/py/copySnowflakeFile2CGS.py",
+   "Usage": "resolveWorkspaceLocally(source, steps)",
+   "Description": "Look for a workspace file already mounted on this filesystem. Parameters: source (dict) - from classifySource(), Kind \"workspace\".",
+   "Parameters": "source, steps",
+   "Language": "Python"
+  },
+  {
+   "Name": "workspaceStageReference",
+   "Kind": "function",
+   "File": "src/py/copySnowflakeFile2CGS.py",
+   "Usage": "workspaceStageReference(source)",
+   "Description": "Translate a workspace URI into the stage reference Snowflake accepts. Parameters: source (dict) - from classifySource(), Kind \"workspace\".",
+   "Parameters": "source",
+   "Language": "Python"
+  },
+  {
+   "Name": "fetchFromSnowflake",
+   "Kind": "function",
+   "File": "src/py/copySnowflakeFile2CGS.py",
+   "Usage": "fetchFromSnowflake(source, tempDir, Session, steps, TimeoutSeconds)",
+   "Description": "Download a staged or workspace file to `tempDir`. Parameters: source (dict) - from classifySource().",
+   "Parameters": "source, tempDir, Session, steps, TimeoutSeconds",
+   "Language": "Python"
+  },
+  {
+   "Name": "writeTarget",
+   "Kind": "function",
+   "File": "src/py/copySnowflakeFile2CGS.py",
+   "Usage": "writeTarget(sourcePath, TARGET_LOCATION, Overwrite, steps)",
+   "Description": "Copy `sourcePath` onto the target, classifying any failure. Parameters: sourcePath (Path) - the file to copy.",
+   "Parameters": "sourcePath, TARGET_LOCATION, Overwrite, steps",
+   "Language": "Python"
+  },
+  {
+   "Name": "copySnowflakeFile2CGS",
+   "Kind": "function",
+   "File": "src/py/copySnowflakeFile2CGS.py",
+   "Usage": "copySnowflakeFile2CGS(SOURCE_LOCATION, TARGET_LOCATION, Session=None, Overwrite=True, DryRun=False, TempDir=None, TimeoutSeconds=300)",
+   "Description": "Copy a file from a Snowflake workspace or stage to a local/UNC path. Parameters: SOURCE_LOCATION (str) - REQUIRED.",
+   "Parameters": "SOURCE_LOCATION, TARGET_LOCATION, Session, Overwrite, DryRun, TempDir, TimeoutSeconds",
+   "Language": "Python"
+  },
+  {
+   "Name": "buildArgParser",
+   "Kind": "function",
+   "File": "src/py/copySnowflakeFile2CGS.py",
+   "Usage": "buildArgParser()",
+   "Description": "Build the command-line parser. Parameters: none.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "main",
+   "Kind": "function",
+   "File": "src/py/copySnowflakeFile2CGS.py",
+   "Usage": "main(argv=None)",
+   "Description": "CLI entry point. Parameters: argv (sequence[str]).",
+   "Parameters": "argv",
+   "Language": "Python"
+  },
+  {
+   "Name": "downloadBulkFiles",
+   "Kind": "module",
+   "File": "src/py/downloadBulkFiles.py",
+   "Usage": "from src.py.downloadBulkFiles import downloadBulkFiles",
+   "Description": "Download every attachment referenced by a CSV column of HTTP links, such as regulations.gov comment attachments.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "downloadBulkFiles",
+   "Kind": "function",
+   "File": "src/py/downloadBulkFiles.py",
+   "Usage": "downloadBulkFiles(InputCsvPath, OutputFolder, LinkColumn=DEFAULT_LINK_COLUMN, IdColumn=DEFAULT_ID_COLUMN, Overwrite=False, TimeoutSeconds=60)",
+   "Description": "Download every file listed in a CSV link column. Parameters: InputCsvPath (str) - REQUIRED CSV holding the links.",
+   "Parameters": "InputCsvPath, OutputFolder, LinkColumn, IdColumn, Overwrite, TimeoutSeconds",
+   "Language": "Python"
+  },
+  {
+   "Name": "formatCSV",
+   "Kind": "module",
+   "File": "src/py/formatCSV.py",
+   "Usage": "from src.py.formatCSV import formatCSV",
+   "Description": "Backward-compatible shim. formatCSV was renamed to formatData when it learned to read .xlsx as well as .csv; this keeps the old import path working.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "formatData",
+   "Kind": "module",
+   "File": "src/py/formatData.py",
+   "Usage": "from src.py.formatData import formatData",
+   "Description": "Convert a CSV *or an Excel workbook* into a styled Excel workbook with a SAS ODS-style look and feel, suitable for distribution.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "resolveFormatType",
+   "Kind": "function",
+   "File": "src/py/formatData.py",
+   "Usage": "resolveFormatType(FormatType=DEFAULT_FORMAT_TYPE)",
+   "Description": "Map a FormatType, or one of its aliases, to a key of FORMAT_STYLES. Args: FormatType (str) - a FORMAT_STYLES key or a FORMAT_ALIASES key, in any letter case.",
+   "Parameters": "FormatType",
+   "Language": "Python"
+  },
+  {
+   "Name": "readTable",
+   "Kind": "function",
+   "File": "src/py/formatData.py",
+   "Usage": "readTable(InputPath, InputSheet=None, HeaderRow=0)",
+   "Description": "Read the input, whichever of the two shapes it is. Parameters: InputPath (str) - a .csv (or any delimited text) or a .xlsx.",
+   "Parameters": "InputPath, InputSheet, HeaderRow",
+   "Language": "Python"
+  },
+  {
+   "Name": "formatData",
+   "Kind": "function",
+   "File": "src/py/formatData.py",
+   "Usage": "formatData(InputPath='', OutputExcelPath='', FormatType=DEFAULT_FORMAT_TYPE, SheetName='Report', Title='', InputSheet=None, HeaderRow=0, InputCsvPath='')",
+   "Description": "Render a CSV or an Excel workbook as a styled Excel workbook. Parameters: InputPath (str) - REQUIRED source .csv or .xlsx.",
+   "Parameters": "InputPath, OutputExcelPath, FormatType, SheetName, Title, InputSheet, HeaderRow, InputCsvPath",
+   "Language": "Python"
+  },
+  {
+   "Name": "formatCSV",
+   "Kind": "function",
+   "File": "src/py/formatData.py",
+   "Usage": "formatCSV(InputCsvPath='', OutputExcelPath='', FormatType=DEFAULT_FORMAT_TYPE, SheetName='Report', Title='', **kwargs)",
+   "Description": "DEPRECATED alias for formatData, kept so existing callers keep working. Parameters: as formatData, with the original parameter name InputCsvPath.",
+   "Parameters": "InputCsvPath, OutputExcelPath, FormatType, SheetName, Title",
+   "Language": "Python"
+  },
+  {
+   "Name": "formatExcel",
+   "Kind": "module",
+   "File": "src/py/formatExcel.py",
+   "Usage": "from src.py.formatExcel import formatExcel",
+   "Description": "Turn one worksheet of an .xlsx into a formatted status report for management -- Word, PDF or HTML -- picking the renderer from the OUTPUT file's extension.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "psInt",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "psInt(value)",
+   "Description": "Round the way PowerShell's [int] cast does. Parameters: value (float).",
+   "Parameters": "value",
+   "Language": "Python"
+  },
+  {
+   "Name": "escapeXml",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "escapeXml(value)",
+   "Description": "Escape a value for XML text content. Mirrors ConvertTo-CgsXmlText.",
+   "Parameters": "value",
+   "Language": "Python"
+  },
+  {
+   "Name": "escapeHtml",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "escapeHtml(value)",
+   "Description": "Escape a value for HTML text content. Mirrors ConvertTo-HtmlText.",
+   "Parameters": "value",
+   "Language": "Python"
+  },
+  {
+   "Name": "asColumnList",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "asColumnList(value)",
+   "Description": "Normalise the Columns parameter, whichever shape it arrives in. Parameters: value - a list, a ';'-delimited string, or None.",
+   "Parameters": "value",
+   "Language": "Python"
+  },
+  {
+   "Name": "parseFilterClauses",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "parseFilterClauses(spec)",
+   "Description": "Parse \"Column=Value|Value;Column=Value\" into clauses. Parameters: spec - the -ExcludeWhere / -IncludeWhere string, or empty.",
+   "Parameters": "spec",
+   "Language": "Python"
+  },
+  {
+   "Name": "resolveColumn",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "resolveColumn(name, available)",
+   "Description": "Match a column name against the sheet's, forgiving case and spacing. Parameters: name (str); available (sequence[str]) - the sheet's columns.",
+   "Parameters": "name, available",
+   "Language": "Python"
+  },
+  {
+   "Name": "rowMatchesClauses",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "rowMatchesClauses(row, clauses)",
+   "Description": "Does this row match ANY clause? Parameters: row (dict); clauses - from parseFilterClauses().",
+   "Parameters": "row, clauses",
+   "Language": "Python"
+  },
+  {
+   "Name": "applyRowFilters",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "applyRowFilters(rows, excludeWhere='', includeWhere='')",
+   "Description": "Keep or drop rows by column value. Parameters: rows (sequence) - from readSheet, BEFORE column selection.",
+   "Parameters": "rows, excludeWhere, includeWhere",
+   "Language": "Python"
+  },
+  {
+   "Name": "parseSortKeys",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "parseSortKeys(spec)",
+   "Description": "Parse \"Column DESC; Other Column\" into sort keys. Parameters: spec - the -SortBy string, or empty.",
+   "Parameters": "spec",
+   "Language": "Python"
+  },
+  {
+   "Name": "sortRank",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "sortRank(value, descending)",
+   "Description": "Build a sort key that survives a column of mixed types. Parameters: value - the cell; descending (bool).",
+   "Parameters": "value, descending",
+   "Language": "Python"
+  },
+  {
+   "Name": "applySort",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "applySort(rows, sortBy='')",
+   "Description": "Sort rows by one or more columns. Parameters: rows (sequence) - from readSheet, BEFORE column selection.",
+   "Parameters": "rows, sortBy",
+   "Language": "Python"
+  },
+  {
+   "Name": "selectReportColumns",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "selectReportColumns(rows, wanted)",
+   "Description": "Keep the requested columns, in the requested order. Parameters: rows (sequence) - from readSheet.",
+   "Parameters": "rows, wanted",
+   "Language": "Python"
+  },
+  {
+   "Name": "columnWidths",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "columnWidths(rows, names)",
+   "Description": "Share the page width out between columns by content length. Parameters: rows (sequence); names (sequence) - the chosen columns.",
+   "Parameters": "rows, names",
+   "Language": "Python"
+  },
+  {
+   "Name": "limitCellText",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "limitCellText(value, maxLength)",
+   "Description": "Shorten a value for a report, visibly. Parameters: value (any); maxLength (int) - 0 never shortens.",
+   "Parameters": "value, maxLength",
+   "Language": "Python"
+  },
+  {
+   "Name": "buildDocumentXml",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "buildDocumentXml(rows, names, widths, style, striped, title, subtitle, maxLength=0, note='')",
+   "Description": "Build word/document.xml. Parameters: as newDocx.",
+   "Parameters": "rows, names, widths, style, striped, title, subtitle, maxLength, note",
+   "Language": "Python"
+  },
+  {
+   "Name": "newDocx",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "newDocx(rows, names, widths, style, striped, title, subtitle, path, maxLength=0, note='')",
+   "Description": "Build a .docx as OOXML, with no Word and no add-in. Parameters: rows, names, widths, style, striped, title, subtitle - the content.",
+   "Parameters": "rows, names, widths, style, striped, title, subtitle, path, maxLength, note",
+   "Language": "Python"
+  },
+  {
+   "Name": "newHtmlReport",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "newHtmlReport(rows, names, style, striped, title, subtitle, path, maxLength=0, note='')",
+   "Description": "Write the report as a self-contained web page. Parameters: as newDocx, without widths (the browser lays it out).",
+   "Parameters": "rows, names, style, striped, title, subtitle, path, maxLength, note",
+   "Language": "Python"
+  },
+  {
+   "Name": "findPowerShell",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "findPowerShell()",
+   "Description": "Locate a PowerShell executable. Parameters: none.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "runPowerShellScript",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "runPowerShellScript(script, timeout=600)",
+   "Description": "Run a short PowerShell script from a temporary file. Parameters: script (str) - the PowerShell source; timeout (int).",
+   "Parameters": "script, timeout",
+   "Language": "Python"
+  },
+  {
+   "Name": "wordAvailable",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "wordAvailable()",
+   "Description": "Is Microsoft Word installed and reachable through COM? Parameters: none.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "findLibreOffice",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "findLibreOffice()",
+   "Description": "Locate the LibreOffice command line, if it is installed. Parameters: none.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "convertDocxToPdfWithWord",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "convertDocxToPdfWithWord(docxPath, pdfPath)",
+   "Description": "Save a .docx as .pdf by driving Word through COM. Parameters: docxPath (str); pdfPath (str).",
+   "Parameters": "docxPath, pdfPath",
+   "Language": "Python"
+  },
+  {
+   "Name": "convertDocxToPdfWithLibreOffice",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "convertDocxToPdfWithLibreOffice(executable, docxPath, pdfPath)",
+   "Description": "Save a .docx as .pdf using LibreOffice in headless mode. Parameters: executable (str); docxPath (str); pdfPath (str).",
+   "Parameters": "executable, docxPath, pdfPath",
+   "Language": "Python"
+  },
+  {
+   "Name": "formatExcel",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "formatExcel(ExcelPath, SheetName, OutputPath, Columns=(), format_name='corporate', Title='', Subtitle='', HeaderRow=0, OnWordMissing='fail', MaxCellLength=0, ExcludeWhere='', IncludeWhere='', SortBy='')",
+   "Description": "Turn one worksheet into a formatted status report. Parameters: ExcelPath (str) - REQUIRED source .xlsx.",
+   "Parameters": "ExcelPath, SheetName, OutputPath, Columns, format_name, Title, Subtitle, HeaderRow, OnWordMissing, MaxCellLength, ExcludeWhere, IncludeWhere, SortBy",
+   "Language": "Python"
+  },
+  {
+   "Name": "preflight",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "preflight()",
+   "Description": "Report what this machine can produce, and change nothing. Parameters: none.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "buildArgParser",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "buildArgParser()",
+   "Description": "Build the command-line parser. Parameters: none.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "main",
+   "Kind": "function",
+   "File": "src/py/formatExcel.py",
+   "Usage": "main(argv=None)",
+   "Description": "CLI entry point. Parameters: argv (sequence[str]).",
+   "Parameters": "argv",
+   "Language": "Python"
+  },
+  {
+   "Name": "logConnection",
+   "Kind": "module",
+   "File": "src/py/logConnection.py",
+   "Usage": "from src.py.logConnection import logConnection",
+   "Description": "Log the network connections to the SAS Object Spawner port (default 8591) once per interval into a CSV time series, to find WHEN an Enterprise Guide connection disappears (idle timeout, network event or outage).",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "testTcpPort",
+   "Kind": "function",
+   "File": "src/py/logConnection.py",
+   "Usage": "testTcpPort(Hostname='', Port=DEFAULT_PORT, TimeoutMs=5000)",
+   "Description": "Can this machine open a TCP connection to Hostname:Port? Args: Hostname (str) - server name or IP.",
+   "Parameters": "Hostname, Port, TimeoutMs",
+   "Language": "Python"
+  },
+  {
+   "Name": "readConnections",
+   "Kind": "function",
+   "File": "src/py/logConnection.py",
+   "Usage": "readConnections(port=DEFAULT_PORT, client_ip='', server_host='')",
+   "Description": "TCP connections on `port`, filtered for SERVER or CLIENT mode. Args: port (int) - the port of interest.",
+   "Parameters": "port, client_ip, server_host",
+   "Language": "Python"
+  },
+  {
+   "Name": "logConnection",
+   "Kind": "function",
+   "File": "src/py/logConnection.py",
+   "Usage": "logConnection(output_file_path='', port=DEFAULT_PORT, interval_seconds=60, duration_minutes=60, client_ip='', server_host='', Samples=None)",
+   "Description": "Sample the port on an interval and append each sample to a CSV. Args: output_file_path (str) - REQUIRED.",
+   "Parameters": "output_file_path, port, interval_seconds, duration_minutes, client_ip, server_host, Samples",
+   "Language": "Python"
+  },
+  {
+   "Name": "buildArgParser",
+   "Kind": "function",
+   "File": "src/py/logConnection.py",
+   "Usage": "buildArgParser()",
+   "Description": "Command line for the SAS wrapper (engine=py uses --hyphenated flags).",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "main",
+   "Kind": "function",
+   "File": "src/py/logConnection.py",
+   "Usage": "main(argv=None)",
+   "Description": "Parse the command line and sample. Returns 0, 2 or 3 as an exit code.",
+   "Parameters": "argv",
+   "Language": "Python"
+  },
+  {
+   "Name": "regulations",
+   "Kind": "module",
+   "File": "src/py/regulations.py",
+   "Usage": "from src.py.regulations import regulations",
+   "Description": "Python module.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "resolve_api_key",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "resolve_api_key(api_key=None, secret_name=SNOWFLAKE_SECRET_NAME)",
+   "Description": "Resolve the Regulations.gov API key from the first available source. Resolution order: 1.",
+   "Parameters": "api_key",
+   "Language": "Python"
+  },
+  {
+   "Name": "build_filters",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "build_filters(agency, start_date=None, end_date=None, keyword=None, docket_id=None)",
+   "Description": "Build the ``filter[...]`` query parameters for a comments request. Date filters are only added when the corresponding argument is supplied, which is what makes ``start_date``/``end_date`` optional.",
+   "Parameters": "agency",
+   "Language": "Python"
+  },
+  {
+   "Name": "get_comments",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "get_comments(agency, start_date=None, end_date=None, api_key=None, keyword=None, include_attachments=False, download_type='all', docket_id=None, max_records=None, page_size=DEFAULT_PAGE_SIZE, max_pages=DEFAULT_MAX_PAGES, request_delay_sec=DEFAULT_REQUEST_DELAY_SEC)",
+   "Description": "Retrieve comments from Regulations.gov. Args: agency: Agency acronym, e.g.",
+   "Parameters": "agency",
+   "Language": "Python"
+  },
+  {
+   "Name": "build_metadata",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "build_metadata(agency, docket_id=None, start_date=None, end_date=None, keyword=None, download_type='all', records=None)",
+   "Description": "Build a metadata record describing a pull. The API key is deliberately *not* a parameter and never appears here.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "write_json",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "write_json(records, filename)",
+   "Description": "Write records as a JSON array.",
+   "Parameters": "records, filename",
+   "Language": "Python"
+  },
+  {
+   "Name": "write_csv",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "write_csv(records, filename)",
+   "Description": "Write records as CSV using the core fields as columns.",
+   "Parameters": "records, filename",
+   "Language": "Python"
+  },
+  {
+   "Name": "write_xml",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "write_xml(records, filename)",
+   "Description": "Write records as XML: a ``<comments>`` root with ``<comment>`` children.",
+   "Parameters": "records, filename",
+   "Language": "Python"
+  },
+  {
+   "Name": "format_for_filename",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "format_for_filename(filename)",
+   "Description": "Return the output format (``json``/``csv``/``xml``) implied by ``filename``.",
+   "Parameters": "filename",
+   "Language": "Python"
+  },
+  {
+   "Name": "write_output",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "write_output(records, filename)",
+   "Description": "Dispatch to the correct writer based on the filename extension.",
+   "Parameters": "records, filename",
+   "Language": "Python"
+  },
+  {
+   "Name": "write_metadata",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "write_metadata(meta, filename)",
+   "Description": "Write a metadata record as a JSON sidecar file.",
+   "Parameters": "meta, filename",
+   "Language": "Python"
+  },
+  {
+   "Name": "metadata_filename",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "metadata_filename(output_filename)",
+   "Description": "Derive the metadata sidecar filename from an output filename. ``cms.csv`` -> ``cms.metadata.json``",
+   "Parameters": "output_filename",
+   "Language": "Python"
+  },
+  {
+   "Name": "main",
+   "Kind": "function",
+   "File": "src/py/regulations.py",
+   "Usage": "main(argv=None)",
+   "Description": "Command-line entry point.",
+   "Parameters": "argv",
+   "Language": "Python"
+  },
+  {
+   "Name": "runSQLServerQuery",
+   "Kind": "module",
+   "File": "src/py/runSQLServerQuery.py",
+   "Usage": "from src.py.runSQLServerQuery import runSQLServerQuery",
+   "Description": "Run a SQL Server query against a LOB catalog using Windows Integrated Security and return the result set.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "importOdbcModule",
+   "Kind": "function",
+   "File": "src/py/runSQLServerQuery.py",
+   "Usage": "importOdbcModule()",
+   "Description": "Import the first available ODBC module. Parameters: none.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "buildConnectionString",
+   "Kind": "function",
+   "File": "src/py/runSQLServerQuery.py",
+   "Usage": "buildConnectionString(LOB_Catalog, DataSource, Driver=DEFAULT_ODBC_DRIVER, TrustServerCertificate=True)",
+   "Description": "Build the ODBC connection string (Integrated Security, no password). Parameters: LOB_Catalog (str) - Initial Catalog / database name.",
+   "Parameters": "LOB_Catalog, DataSource, Driver, TrustServerCertificate",
+   "Language": "Python"
+  },
+  {
+   "Name": "toDataFrame",
+   "Kind": "function",
+   "File": "src/py/runSQLServerQuery.py",
+   "Usage": "toDataFrame(rows, columns)",
+   "Description": "Build a pandas DataFrame from the result set. Parameters: rows (list[dict]) - from the cursor.",
+   "Parameters": "rows, columns",
+   "Language": "Python"
+  },
+  {
+   "Name": "runSQLServerQuery",
+   "Kind": "function",
+   "File": "src/py/runSQLServerQuery.py",
+   "Usage": "runSQLServerQuery(SQL_Statement, LOB_Catalog, DataSource=None, OutputCsvPath=None, Driver=DEFAULT_ODBC_DRIVER, TimeoutSeconds=300, AsDataFrame=True)",
+   "Description": "Execute a SQL Server query and return its rows. Parameters: SQL_Statement (str) - REQUIRED query text, exactly what the SAS version passes as &query.",
+   "Parameters": "SQL_Statement, LOB_Catalog, DataSource, OutputCsvPath, Driver, TimeoutSeconds, AsDataFrame",
+   "Language": "Python"
+  },
+  {
+   "Name": "scanFileSystem",
+   "Kind": "module",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "from src.py.scanFileSystem import scanFileSystem",
+   "Description": "Scan one or more directory roots for keyword matches in text files and emit one row per MATCH, with surrounding context lines and token extraction. Optionally parses structured performance metrics from log files via an opt-in metric profile, which adds an Excel sheet.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "parseDuration",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "parseDuration(raw)",
+   "Description": "Parse a duration string into seconds. Parameters: raw (str) - \"0.05\", \"1.20 seconds\", \"1:03.05\" (mm:ss) or \"1:00:30.00\" (hh:mm:ss).",
+   "Parameters": "raw",
+   "Language": "Python"
+  },
+  {
+   "Name": "isNumericToken",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "isNumericToken(token)",
+   "Description": "True when a token looks numeric (allows $ , . % and a sign).",
+   "Parameters": "token",
+   "Language": "Python"
+  },
+  {
+   "Name": "extractTokens",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "extractTokens(line, keyword, nthAfter, nthBefore, numericAfter)",
+   "Description": "Pull the requested tokens out of the matched line. Parameters: line (str) - the full matched line.",
+   "Parameters": "line, keyword, nthAfter, nthBefore, numericAfter",
+   "Language": "Python"
+  },
+  {
+   "Name": "normalizePathText",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "normalizePathText(text)",
+   "Description": "Lowercase, forward-slashed, trailing-slash-free form for comparison.",
+   "Parameters": "text",
+   "Language": "Python"
+  },
+  {
+   "Name": "isFolderExcluded",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "isFolderExcluded(path, exclusions)",
+   "Description": "True when an ancestor directory segment or a full-path prefix matches. Parameters: path (Path) - the candidate file.",
+   "Parameters": "path, exclusions",
+   "Language": "Python"
+  },
+  {
+   "Name": "parseDateBoundary",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "parseDateBoundary(raw, endOfDay)",
+   "Description": "Parse an inclusive date bound. Parameters: raw (str) - YYYY-MM-DD or ISO datetime; None/'' returns None.",
+   "Parameters": "raw, endOfDay",
+   "Language": "Python"
+  },
+  {
+   "Name": "readTextLines",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "readTextLines(path)",
+   "Description": "Read a file as lines: UTF-8, then latin-1, then UTF-8 with replacement. Parameters: path (Path).",
+   "Parameters": "path",
+   "Language": "Python"
+  },
+  {
+   "Name": "iterCandidateFiles",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "iterCandidateFiles(roots, recurse)",
+   "Description": "List every file under the roots. Parameters: roots (sequence[str]) - directory roots; missing ones are logged, skipped.",
+   "Parameters": "roots, recurse",
+   "Language": "Python"
+  },
+  {
+   "Name": "parseMetricProfile",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "parseMetricProfile(profile, lines, fullPath, programName)",
+   "Description": "Dispatch to the extractor named by a profile. Parameters: profile (dict) - a METRIC_PROFILES entry.",
+   "Parameters": "profile, lines, fullPath, programName",
+   "Language": "Python"
+  },
+  {
+   "Name": "extractSasLogMetrics",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "extractSasLogMetrics(profile, lines, fullPath, programName)",
+   "Description": "Extract step timings from a SAS log. Parameters: as parseMetricProfile.",
+   "Parameters": "profile, lines, fullPath, programName",
+   "Language": "Python"
+  },
+  {
+   "Name": "blankSasComments",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "blankSasComments(lines)",
+   "Description": "Blank out SAS comment text, keeping every line and column in place. Parameters: lines (sequence) - the file's lines.",
+   "Parameters": "lines",
+   "Language": "Python"
+  },
+  {
+   "Name": "joinLibnameStatement",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "joinLibnameStatement(lines, start, offset, maxLines)",
+   "Description": "Join a LIBNAME statement from its first line to its terminating ';'. Parameters: lines (sequence) - the file's lines.",
+   "Parameters": "lines, start, offset, maxLines",
+   "Language": "Python"
+  },
+  {
+   "Name": "extractAccessDbUsage",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "extractAccessDbUsage(profile, lines, fullPath, programName)",
+   "Description": "Inventory LIBNAMEs pointing at Microsoft Access files, and their use. Parameters: as parseMetricProfile.",
+   "Parameters": "profile, lines, fullPath, programName",
+   "Language": "Python"
+  },
+  {
+   "Name": "defaultOutputName",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "defaultOutputName(directory=None)",
+   "Description": "Build scan_YYYYMMDD_HHMMSS.csv, optionally inside `directory`.",
+   "Parameters": "directory",
+   "Language": "Python"
+  },
+  {
+   "Name": "isWritable",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "isWritable(path)",
+   "Description": "Probe whether `path` can be opened for writing. Parameters: path (str) - the candidate output file.",
+   "Parameters": "path",
+   "Language": "Python"
+  },
+  {
+   "Name": "resolveWritableTarget",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "resolveWritableTarget(path)",
+   "Description": "Return a path the scan can actually write to. Parameters: path (str) - the requested output file.",
+   "Parameters": "path",
+   "Language": "Python"
+  },
+  {
+   "Name": "resolveOutputPath",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "resolveOutputPath(raw)",
+   "Description": "Resolve the output target; a directory auto-names a timestamped CSV. Parameters: raw (str) - a file path, a directory, or ''.",
+   "Parameters": "raw",
+   "Language": "Python"
+  },
+  {
+   "Name": "writeExcel",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "writeExcel(matchRows, metricRows, outputPath, metricColumns=None)",
+   "Description": "Write matches (and metrics, when present) to an .xlsx workbook. Parameters: matchRows (list[dict]) - rows for the Matches sheet.",
+   "Parameters": "matchRows, metricRows, outputPath, metricColumns",
+   "Language": "Python"
+  },
+  {
+   "Name": "scanFileSystem",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "scanFileSystem(input_folder_root, extract_keyword, output_file_path=None, file_extensions=('log', 'txt', 'sas'), include_subdirectories=True, folder_exclusion_list=(), file_exclusion_list=(), lines_above=5, lines_below=5, nth_token_after=1, nth_token_before=1, numeric_token_after=1, date_from=None, date_to=None, date_field='modified', metric_profile='none')",
+   "Description": "Scan directory roots for keyword matches; one result row per match. Parameters: input_folder_root - REQUIRED root path(s); list or ';'-string.",
+   "Parameters": "input_folder_root, extract_keyword, output_file_path, file_extensions, include_subdirectories, folder_exclusion_list, file_exclusion_list, lines_above, lines_below, nth_token_after, nth_token_before, numeric_token_after, date_from, date_to, date_field, metric_profile",
+   "Language": "Python"
+  },
+  {
+   "Name": "buildArgParser",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "buildArgParser()",
+   "Description": "Build the command-line parser. Parameters: none.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "main",
+   "Kind": "function",
+   "File": "src/py/scanFileSystem.py",
+   "Usage": "main(argv=None)",
+   "Description": "CLI entry point. Parameters: argv (sequence[str]).",
+   "Parameters": "argv",
+   "Language": "Python"
+  },
+  {
+   "Name": "sendEmail",
+   "Kind": "module",
+   "File": "src/py/sendEmail.py",
+   "Usage": "from src.py.sendEmail import sendEmail",
+   "Description": "Send email alerts over SMTP, used to notify operators when a pipeline or scan completes or fails.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "escapeHtml",
+   "Kind": "function",
+   "File": "src/py/sendEmail.py",
+   "Usage": "escapeHtml(value)",
+   "Description": "Escape a value for HTML text content. Parameters: value (any) - None becomes an empty string.",
+   "Parameters": "value",
+   "Language": "Python"
+  },
+  {
+   "Name": "recipientFirstName",
+   "Kind": "function",
+   "File": "src/py/sendEmail.py",
+   "Usage": "recipientFirstName(To)",
+   "Description": "Work out what to call the first recipient. Parameters: To (list|str) - recipient(s), \"Display Name <address>\" or bare.",
+   "Parameters": "To",
+   "Language": "Python"
+  },
+  {
+   "Name": "corporateBody",
+   "Kind": "function",
+   "File": "src/py/sendEmail.py",
+   "Usage": "corporateBody(To, Message, ReportPath='', Closing='Regards,', Signature=DEFAULT_SIGNATURE, Confidentiality=DEFAULT_CONFIDENTIALITY)",
+   "Description": "Build an HTML body in the corporate house style. Parameters: To (list|str) - recipients; the first one's display name becomes the greeting.",
+   "Parameters": "To, Message, ReportPath, Closing, Signature, Confidentiality",
+   "Language": "Python"
+  },
+  {
+   "Name": "normalizeAddresses",
+   "Kind": "function",
+   "File": "src/py/sendEmail.py",
+   "Usage": "normalizeAddresses(entries)",
+   "Description": "Tidy each \"Display Name <address>\" entry without losing the name. Parameters: entries (sequence) - raw address strings.",
+   "Parameters": "entries",
+   "Language": "Python"
+  },
+  {
+   "Name": "sendEmail",
+   "Kind": "function",
+   "File": "src/py/sendEmail.py",
+   "Usage": "sendEmail(To, From, Subject, Body, SmtpServer=None, Port=None, Html=False, Urgent=False, Attachments=(), UrgentFlag=DEFAULT_URGENT_FLAG)",
+   "Description": "Send an email alert over SMTP. Parameters: To (list|str) - REQUIRED recipient(s); ';'-delimited string allowed, each optionally \"Display Name <address>\".",
+   "Parameters": "To, From, Subject, Body, SmtpServer, Port, Html, Urgent, Attachments, UrgentFlag",
+   "Language": "Python"
+  },
+  {
+   "Name": "testWorkload",
+   "Kind": "module",
+   "File": "src/py/testWorkload.py",
+   "Usage": "from src.py.testWorkload import testWorkload",
+   "Description": "Measure how an environment scales as a workload grows. Builds a synthetic dataset in increasing steps up to a stated maximum, timing the build and a function run at every step, and reports whether the cost per unit of data stayed flat or got worse.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "columnPlan",
+   "Kind": "function",
+   "File": "src/py/testWorkload.py",
+   "Usage": "columnPlan(ColumnCount)",
+   "Description": "Decide the name and type of each column. Parameters: ColumnCount (int) - how many columns.",
+   "Parameters": "ColumnCount",
+   "Language": "Python"
+  },
+  {
+   "Name": "buildDataset",
+   "Kind": "function",
+   "File": "src/py/testWorkload.py",
+   "Usage": "buildDataset(Rows, Plan, Seed=42)",
+   "Description": "Build a synthetic dataset as a dict of column lists. Parameters: Rows (int) - how many rows.",
+   "Parameters": "Rows, Plan, Seed",
+   "Language": "Python"
+  },
+  {
+   "Name": "toFrame",
+   "Kind": "function",
+   "File": "src/py/testWorkload.py",
+   "Usage": "toFrame(data)",
+   "Description": "Return a pandas DataFrame when pandas is installed, else the dict. Parameters: data (dict) - from buildDataset().",
+   "Parameters": "data",
+   "Language": "Python"
+  },
+  {
+   "Name": "measureMemoryMb",
+   "Kind": "function",
+   "File": "src/py/testWorkload.py",
+   "Usage": "measureMemoryMb(dataset)",
+   "Description": "Measure how much memory the dataset occupies, in MB. Parameters: dataset - a DataFrame or a dict of lists.",
+   "Parameters": "dataset",
+   "Language": "Python"
+  },
+  {
+   "Name": "measureCsvMb",
+   "Kind": "function",
+   "File": "src/py/testWorkload.py",
+   "Usage": "measureCsvMb(dataset)",
+   "Description": "Measure the size the dataset would be as CSV, in MB. Parameters: dataset - a DataFrame or a dict of lists.",
+   "Parameters": "dataset",
+   "Language": "Python"
+  },
+  {
+   "Name": "defaultWorkload",
+   "Kind": "function",
+   "File": "src/py/testWorkload.py",
+   "Usage": "defaultWorkload(dataset)",
+   "Description": "Group by the first code column and total the first amount column. Parameters: dataset - a DataFrame or a dict of lists.",
+   "Parameters": "dataset",
+   "Language": "Python"
+  },
+  {
+   "Name": "stepSizes",
+   "Kind": "function",
+   "File": "src/py/testWorkload.py",
+   "Usage": "stepSizes(RowCount, ColumnCount, Increment, ScaleBy)",
+   "Description": "Work out the (rows, columns) to test at each step. Parameters: RowCount, ColumnCount (int) - the 100% dimensions.",
+   "Parameters": "RowCount, ColumnCount, Increment, ScaleBy",
+   "Language": "Python"
+  },
+  {
+   "Name": "describeEnvironment",
+   "Kind": "function",
+   "File": "src/py/testWorkload.py",
+   "Usage": "describeEnvironment()",
+   "Description": "Describe the machine the measurements came from. Parameters: none.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "testWorkload",
+   "Kind": "function",
+   "File": "src/py/testWorkload.py",
+   "Usage": "testWorkload(RowCount, ColumnCount, Increment=10, Work=None, ScaleBy='rows', Repeats=1, Seed=42, MeasureCsv=False, AsDataFrame=True, Label='')",
+   "Description": "Measure how build time and work time grow as a dataset grows. Parameters: RowCount (int) - REQUIRED rows at 100%.",
+   "Parameters": "RowCount, ColumnCount, Increment, Work, ScaleBy, Repeats, Seed, MeasureCsv, AsDataFrame, Label",
+   "Language": "Python"
+  },
+  {
+   "Name": "buildArgParser",
+   "Kind": "function",
+   "File": "src/py/testWorkload.py",
+   "Usage": "buildArgParser()",
+   "Description": "Build the command-line parser. Parameters: none.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "main",
+   "Kind": "function",
+   "File": "src/py/testWorkload.py",
+   "Usage": "main(argv=None)",
+   "Description": "CLI entry point. Parameters: argv (sequence[str]).",
+   "Parameters": "argv",
+   "Language": "Python"
+  },
+  {
+   "Name": "zipFolder",
+   "Kind": "module",
+   "File": "src/py/zipFolder.py",
+   "Usage": "from src.py.zipFolder import zipFolder",
+   "Description": "Zip a folder together with a list of accompanying files into a single archive, for packaging or distribution.",
+   "Parameters": "",
+   "Language": "Python"
+  },
+  {
+   "Name": "zipFolder",
+   "Kind": "function",
+   "File": "src/py/zipFolder.py",
+   "Usage": "zipFolder(FolderToZip, OutputZipPath, AccompanyFiles=())",
+   "Description": "Archive a folder plus extra files into one .zip. Parameters: FolderToZip (str) - REQUIRED folder to archive; stored under its own basename inside the zip.",
+   "Parameters": "FolderToZip, OutputZipPath, AccompanyFiles",
+   "Language": "Python"
+  },
+  {
+   "Name": "cgsResetArgs",
+   "Kind": "macro",
+   "File": "src/sas/cgsCore.sas",
+   "Usage": "%cgsResetArgs()",
+   "Description": "Start a fresh argument list. Call once per function invocation.",
+   "Parameters": "",
+   "Language": "SAS"
+  },
+  {
+   "Name": "cgsAddArg",
+   "Kind": "macro",
+   "File": "src/sas/cgsCore.sas",
+   "Usage": "%cgsAddArg(name=, value=, always=)",
+   "Description": "Record one argument for the pending call. name - the switch, e.g. -OutputFilePath or --output-file-path value - the value; when blank the argument is omitted unless always=1 always - 1 to emit the switch even with a blank value (flags) Arguments are held in INDEXED macro variables -- CGS_ARGNAME1, CGS_ARGVAL1, CGS_ARGNAME2, ...",
+   "Parameters": "name, value, always",
+   "Language": "SAS"
+  },
+  {
+   "Name": "cgsRun",
+   "Kind": "macro",
+   "File": "src/sas/cgsCore.sas",
+   "Usage": "%cgsRun(engine=, script=, taskname=, ...)  /* 4 parameters */",
+   "Description": "Launch `script` under `engine` (ps|py) with the pending CGS_ARGS. Returns the interpreter exit code in the macro variable CGS_RC. debug=1 builds and prints the .bat WITHOUT executing it.",
+   "Parameters": "engine, script, taskname, debug",
+   "Language": "SAS"
+  },
+  {
+   "Name": "scanFileSystem",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%scanFileSystem(input_folder_root=, extract_keyword=, ...)  /* 18 parameters */",
+   "Description": "Scan directory roots for keyword matches; one output row per MATCH. Emits SourceDir, FileName, Line, LinesAbove, LinesBelow, FullPath, LineNumber, Keyword, ExtractedString, NthTokenAfter, NthTokenBefore, NumericTokenAfter, LastToken, FirstToken, FileTimestamp, extension, file_size_bytes, created_time, modified_time, accessed_time, scanned_at. When metric_profile is set, EXCEL output is produced (announced in the log) with a second sheet of structured metrics.",
+   "Parameters": "input_folder_root, extract_keyword, output_file_path, file_extensions, include_subdirectories, folder_exclusion_list, file_exclusion_list, lines_above, lines_below, nth_token_after, nth_token_before, numeric_token_after, date_from, date_to, date_field, metric_profile, engine, debug",
+   "Language": "SAS"
+  },
+  {
+   "Name": "runSQLServerQuery",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%runSQLServerQuery(SQL_Statement=, LOB_Catalog=, ...)  /* 6 parameters */",
+   "Description": "Run a SQL Server query using Windows Integrated Security -- the direct equivalent of the PROC SQL / connect to oledb pass-through block. No password is handled, stored or logged. Use in claims processing: pull a claims or denial extract from the LOB data mart into CSV without a manual export step.",
+   "Parameters": "SQL_Statement, LOB_Catalog, DataSource, OutputCsvPath, engine, debug",
+   "Language": "SAS"
+  },
+  {
+   "Name": "formatData",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%formatData(InputPath=, OutputExcelPath=, ...)  /* 10 parameters */",
+   "Description": "Render a CSV *or an Excel workbook* as a styled Excel workbook with a SAS ODS look and feel: navy banner, blue header row, zebra striping. Renamed from formatCSV, which now reads .xlsx as well as .csv -- \"CSV\" had stopped describing what it does. %formatCSV still works and forwards here.",
+   "Parameters": "InputPath, OutputExcelPath, FormatType, SheetName, Title, InputSheet, HeaderRow, InputCsvPath, engine, debug",
+   "Language": "SAS"
+  },
+  {
+   "Name": "formatCSV",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%formatCSV(InputCsvPath=, OutputExcelPath=, ...)  /* 10 parameters */",
+   "Description": "DEPRECATED alias for %formatData, kept because this name is in running jobs and in the training handouts. It reads .xlsx too -- it is the same macro underneath.",
+   "Parameters": "InputCsvPath, OutputExcelPath, FormatType, SheetName, Title, InputSheet, HeaderRow, InputPath, engine, debug",
+   "Language": "SAS"
+  },
+  {
+   "Name": "cgsFormatCsvOds",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%cgsFormatCsvOds(InputCsvPath=, OutputExcelPath=, ...)  /* 6 parameters */",
+   "Description": "The ODS1 renderer behind %formatCSV(FormatType=ODS1). Reads the CSV with a DATA step and writes the workbook with ODS EXCEL, so the whole job stays inside SAS. Colours match FORMAT_STYLES \"corporate\" in the Python twin: banner 1F3864, header 2E75B6, stripe DCE6F1.",
+   "Parameters": "InputCsvPath, OutputExcelPath, SheetName, Title, ColumnLength, debug",
+   "Language": "SAS"
+  },
+  {
+   "Name": "downloadBulkFiles",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%downloadBulkFiles(InputCsvPath=, OutputFolder=, ...)  /* 7 parameters */",
+   "Description": "Download every file listed in a CSV link column. Cells may be BLANK, a single URL, or several joined by '|'. Blank cells are skipped, a failed download is logged and the run continues.",
+   "Parameters": "InputCsvPath, OutputFolder, LinkColumn, IdColumn, Overwrite, engine, debug",
+   "Language": "SAS"
+  },
+  {
+   "Name": "formatExcel",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%formatExcel(ExcelPath=, SheetName=, OutputPath=, ...)  /* 12 parameters */",
+   "Description": "Turn one worksheet into a formatted status report for management. THE OUTPUT EXTENSION PICKS THE RENDERER: .docx Word -- native, needs no Office on the server .html web page -- native, prints to PDF from any browser .pdf PDF -- NEEDS MICROSOFT WORD installed, because PowerShell cannot write a PDF on its own With no Word, a .pdf request STOPS and says so. Set OnWordMissing=html to accept a web page instead; the swap is then your decision, not a surprise in the output folder.",
+   "Parameters": "ExcelPath, SheetName, OutputPath, Columns, format_name, Title, Subtitle, HeaderRow, OnWordMissing, MaxCellLength, engine, debug",
+   "Language": "SAS"
+  },
+  {
+   "Name": "sendEmail",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%sendEmail(To=, From=, Subject=, Body=, ...)  /* 11 parameters */",
+   "Description": "Send an email alert over SMTP. Multiple recipients allowed in To. HOW TO FORMAT AN EMAIL ADDRESSES Give every address a real name so the recipient sees it in their inbox: To=%str(Al Cordoba <al.cordoba@cgsadmin.com>) The form is Display Name <address>.",
+   "Parameters": "To, From, Subject, Body, SmtpServer, Port, Html, Urgent, UrgentFlag, engine, debug",
+   "Language": "SAS"
+  },
+  {
+   "Name": "convertSAS2Pandas",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%convertSAS2Pandas(InputSas7bdatPath=, OutputPath=, ...)  /* 4 parameters */",
+   "Description": "Convert a sas7bdat data set to a pandas-readable file. NOTE: this is the one function that cannot be standard-library only -- sas7bdat is a proprietary binary format, so pandas is required. Use in claims processing: bring a SAS claims extract into the Python or Snowflake side of the stack without a manual export.",
+   "Parameters": "InputSas7bdatPath, OutputPath, engine, debug",
+   "Language": "SAS"
+  },
+  {
+   "Name": "copyExcelSheet2CSV",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%copyExcelSheet2CSV(InputExcelPath=, SheetName=, OutputCsvPath=, ...)  /* 6 parameters */",
+   "Description": "Export one Excel worksheet to CSV, validating FIRST and stopping if the sheet is not shaped for flat output (missing, empty, blank or duplicate headers, merged header cells). Use in claims processing: convert a hand-maintained reference workbook (fee schedules, denial-code mappings) into pipeline-ready CSV.",
+   "Parameters": "InputExcelPath, SheetName, OutputCsvPath, HeaderRow, engine, debug",
+   "Language": "SAS"
+  },
+  {
+   "Name": "collectSystemMetrics",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%collectSystemMetrics(OutputCsvPath=, ...)  /* 5 parameters */",
+   "Description": "Gather host metrics into a CSV time series, failing gracefully: a metric unavailable on this server is recorded blank and the run still succeeds. Use in claims processing: sample the SAS/ETL server during a nightly run to correlate slow steps with CPU, memory or disk pressure.",
+   "Parameters": "OutputCsvPath, ServerName, WriteMode, engine, debug",
+   "Language": "SAS"
+  },
+  {
+   "Name": "zipFolder",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%zipFolder(FolderToZip=, OutputZipPath=, ...)  /* 5 parameters */",
+   "Description": "Archive a folder plus a list of accompanying files into one .zip. Use in claims processing: bundle a month of scan output, the formatted Excel report and the run log for records retention or hand-off.",
+   "Parameters": "FolderToZip, OutputZipPath, AccompanyFiles, engine, debug",
+   "Language": "SAS"
+  },
+  {
+   "Name": "runFilescanPipeline",
+   "Kind": "macro",
+   "File": "src/sas/cgsFunctions.sas",
+   "Usage": "%runFilescanPipeline(input_folder_root=, extract_keyword=, output_file_path=, ...)  /* 11 parameters */",
+   "Description": "End-to-end pipeline: scanFileSystem -> formatCSV -> sendEmail. Use in claims processing: nightly sweep of SAS job logs for timing and error keywords, delivered to the operations mailbox as a workbook. THE TWO ENGINES TAKE DIFFERENT FLAG SPELLINGS, so this macro branches exactly as %scanFileSystem does: PowerShell reads -underscored names from its param() block, Python reads --hyphenated ones from argparse.",
+   "Parameters": "input_folder_root, extract_keyword, output_file_path, excel_output_path, metric_profile, email_to, email_from, email_subject, format_type, engine, debug",
+   "Language": "SAS"
+  },
+  {
+   "Name": "logConnection",
+   "Kind": "macro",
+   "File": "src/sas/logConnection.sas",
+   "Usage": "%logConnection(output_file_path=, ...)  /* 6 parameters */",
+   "Description": "Sample the connections to a TCP port on this server and append them to a CSV. Each sample records the connection state and the client address and port, or State=none when nothing is connected. Use in claims processing: when analysts report Enterprise Guide disconnects, run it before and after a KeepAlive change to show whether idle sessions now survive.",
+   "Parameters": "port, interval_seconds, duration_minutes, output_file_path, client_ip, debug",
+   "Language": "SAS"
+  },
+  {
+   "Name": "logEGProcess",
+   "Kind": "macro",
+   "File": "src/sas/logEGProcess.sas",
+   "Usage": "%logEGProcess(output_file_path=, ...)  /* 7 parameters */",
+   "Description": "Capture the SAS log of an Enterprise Guide process flow into a file. START redirects the session log to the file and writes a header. STOP restores the log, writes a footer with the ERROR and WARNING counts and the elapsed time, and puts the log options back.",
+   "Parameters": "action, output_file_path, append, verbose, replay, label, debug",
+   "Language": "SAS"
+  }
+ ]
+};
+
+const $ = id => document.getElementById(id);
+const GRIDS = {};            /* key -> { api, host, rows } */
+/* null while a non-grid tab (Overview, How to Use) is showing. The grids
+   are built at boot and each fires onGridReady, so without this the first
+   grid to become ready overwrote the Overview tab's totals with its own
+   row count -- the page opened reading "Components: 100" on a tab that is
+   describing all 237. */
+let activeGrid = null;
+
+/* ---------------- cell renderers ---------------- */
+function kindCell(p) {
+    if (!p.value) return '';
+    const span = document.createElement('span');
+    span.className = 'kind-tag kind-' + p.value;
+    span.textContent = p.value;
+    return span;
+}
+function codeCell(p) {
+    const span = document.createElement('span');
+    span.className = 'cell-code';
+    span.textContent = p.value == null ? '' : String(p.value);
+    return span;
+}
+
+/* ---------------- grid construction ---------------- */
+function columns() {
+    return [
+        { field: 'Name', headerName: 'Name', minWidth: 190, flex: 1.1,
+          cellClass: 'cell-code',
+          tooltipValueGetter: p => p.data ? p.data.File : '' },
+        { field: 'Kind', headerName: 'Kind', minWidth: 96, maxWidth: 110,
+          flex: 0, cellRenderer: kindCell },
+        { field: 'Usage', headerName: 'Usage', minWidth: 300, flex: 2,
+          cellRenderer: codeCell,
+          tooltipValueGetter: p => p.value },
+        { field: 'Description', headerName: 'Description', minWidth: 340,
+          flex: 3, wrapText: false, autoHeight: false,
+          tooltipValueGetter: p => p.value },
+        { field: 'File', headerName: 'File', minWidth: 170, flex: 1,
+          cellClass: 'cell-code' }
+    ];
+}
+
+function buildGrid(key, hostId, rows) {
+    const host = $(hostId);
+    host.className = 'grid-host ag-theme-alpine';
+    const options = {
+        theme: 'legacy',          /* the CSS-file themes need this on v33+ */
+        columnDefs: columns(),
+        rowData: rows,
+        defaultColDef: {
+            sortable: true, filter: true, resizable: true,
+            floatingFilter: true, minWidth: 110
+        },
+        pagination: true,
+        paginationPageSize: 50,
+        paginationPageSizeSelector: [25, 50, 100, 250],
+        animateRows: false,
+        rowSelection: 'multiple',
+        suppressDragLeaveHidesColumns: true,
+        tooltipShowDelay: 300,
+        onFilterChanged: () => { if (key === activeGrid) updatePills(); },
+        onGridReady: p => { GRIDS[key].api = p.api; if (key === activeGrid) updatePills(); }
+    };
+    GRIDS[key] = { api: null, host: host, rows: rows };
+    agGrid.createGrid(host, options);
+}
+
+/* ---------------- info pills ---------------- */
+function showTotals() {
+    const total = COMPONENTS.all.length.toLocaleString('en-US');
+    $('infoRows').textContent = total;
+    $('infoFiltered').textContent = total;
+}
+
+function updatePills() {
+    if (!activeGrid) { showTotals(); return; }
+    const grid = GRIDS[activeGrid];
+    if (!grid || !grid.api) return;
+    let shown = 0;
+    grid.api.forEachNodeAfterFilter(() => shown++);
+    $('infoRows').textContent = grid.rows.length.toLocaleString('en-US');
+    $('infoFiltered').textContent = shown.toLocaleString('en-US');
+}
+
+/* ---------------- toolbar ---------------- */
+$('quickSearch').addEventListener('input', e => {
+    const grid = GRIDS[activeGrid];
+    if (grid && grid.api) {
+        grid.api.setGridOption('quickFilterText', e.target.value);
+    }
+});
+$('clearFiltersBtn').addEventListener('click', () => {
+    const grid = GRIDS[activeGrid];
+    if (grid && grid.api) {
+        grid.api.setFilterModel(null);
+        grid.api.setGridOption('quickFilterText', '');
+    }
+    $('quickSearch').value = '';
+});
+$('autoSizeBtn').addEventListener('click', () => {
+    const grid = GRIDS[activeGrid];
+    if (grid && grid.api) {
+        grid.api.autoSizeAllColumns();
+    }
+});
+let expanded = false;
+$('expandBtn').addEventListener('click', () => {
+    expanded = !expanded;
+    $('expandBtn').textContent = expanded ? 'Collapse Descriptions'
+                                          : 'Expand Descriptions';
+    Object.keys(GRIDS).forEach(key => {
+        const grid = GRIDS[key];
+        if (!grid.api) return;
+        grid.api.setGridOption('columnDefs', columns().map(col => {
+            if (col.field === 'Description') {
+                return Object.assign({}, col, { wrapText: expanded,
+                                                autoHeight: expanded });
+            }
+            return col;
+        }));
+    });
+});
+$('exportBtn').addEventListener('click', () => {
+    const grid = GRIDS[activeGrid];
+    if (grid && grid.api) {
+        grid.api.exportDataAsCsv({ fileName: 'cgs_ai_components_' + activeGrid + '.csv' });
+    }
+});
+
+/* ---------------- tabs ---------------- */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        $(btn.dataset.panel).classList.add('active');
+        $('infoTab').textContent = btn.textContent.trim();
+        if (btn.dataset.grid) {
+            activeGrid = btn.dataset.grid;
+            $('quickSearch').value = '';
+            const grid = GRIDS[activeGrid];
+            if (grid && grid.api) {
+                grid.api.setGridOption('quickFilterText', '');
+                /* The grid was sized while its panel was display:none, so
+                   it must be told to measure again now that it is visible.
+                   Without this the columns render at zero width. */
+                setTimeout(() => { grid.api.sizeColumnsToFit(); updatePills(); }, 0);
+            }
+        } else {
+            activeGrid = null;
+            showTotals();
+        }
+    });
+});
+
+$('navAbout').addEventListener('click', e => {
+    e.preventDefault();
+    alert('cgs_ai Component Reference v1.0beta\n\n'
+        + 'Generated 2026-12-24 by src/utils/build_component_docs.py from the '
+        + 'source headers in src/ps, src/py and src/sas.\n\n'
+        + COMPONENTS.ps.length + ' PowerShell, '
+        + COMPONENTS.py.length + ' Python, '
+        + COMPONENTS.sas.length + ' SAS components.');
+});
+$('navHelp').addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelector('[data-panel="helpPanel"]').click();
+});
+
+/* ---------------- boot ---------------- */
+buildGrid('ps',  'gridPs',  COMPONENTS.ps);
+buildGrid('py',  'gridPy',  COMPONENTS.py);
+buildGrid('sas', 'gridSas', COMPONENTS.sas);
+buildGrid('all', 'gridAll', COMPONENTS.all);
+
+$('infoPs').textContent  = $('statPs').textContent  = COMPONENTS.ps.length;
+$('infoPy').textContent  = $('statPy').textContent  = COMPONENTS.py.length;
+$('infoSas').textContent = $('statSas').textContent = COMPONENTS.sas.length;
+$('statAll').textContent = COMPONENTS.all.length;
+$('infoRows').textContent = COMPONENTS.all.length.toLocaleString('en-US');
+$('infoFiltered').textContent = COMPONENTS.all.length.toLocaleString('en-US');
+</script>
+</body>
+</html>

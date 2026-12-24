@@ -1,6 +1,6 @@
 """Tests for the filescan pipeline, package exports and cross-language parity."""
 from __future__ import annotations
-import csv, platform, re, shutil, subprocess, sys, time, zipfile
+import csv, json, platform, re, shutil, subprocess, sys, time, zipfile
 from pathlib import Path
 import pytest
 
@@ -3809,3 +3809,114 @@ def test_the_parity_checker_reports_no_missing_capability():
     assert completed.returncode == 0, (
         f"the parity checker found a real gap:\n{completed.stdout[-2000:]}")
     assert "every public capability is present" in completed.stdout
+
+
+# --- the generated component reference --------------------------------------
+
+DOCS_HTML = ROOT / "docs" / "html"
+
+
+def test_the_component_page_and_its_offline_assets_are_present():
+    """AG Grid must ship BESIDE the page, not come from a CDN.
+
+    The share this runs from has no outbound internet access, so a CDN
+    reference would render an empty page there while looking fine here.
+    """
+    page = DOCS_HTML / "cgs_ai_components.html"
+    assert page.is_file(), "the component reference has not been generated"
+    for asset in ("scripts/ag-grid-community.min.js",
+                  "styles/ag-grid.css", "styles/ag-theme-alpine.css"):
+        assert (DOCS_HTML / asset).is_file(), f"{asset} is missing"
+    text = page.read_text(encoding="utf-8")
+    assert "cdn." not in text and "https://unpkg" not in text, \
+        "the page pulls an asset from the internet"
+    assert 'src="scripts/ag-grid-community.min.js"' in text
+    assert (DOCS_HTML / "PROMPT.md").is_file(), "the prompt was not stored"
+
+
+def test_every_language_has_a_tab_and_the_three_required_columns():
+    """Name, Usage and Description are what the page was asked for."""
+    text = (DOCS_HTML / "cgs_ai_components.html").read_text(encoding="utf-8")
+    for tab in ("PowerShell Scripts", "Python Modules", "SAS Macros"):
+        assert f">{tab}<" in text, f"no tab for {tab}"
+    for column in ("Name", "Usage", "Description"):
+        assert f"field: '{column}'" in text, f"no {column} column"
+    assert "agGrid.createGrid" in text, "the page does not use AG Grid"
+
+
+def test_the_page_matches_the_source_it_documents():
+    """Regenerating must produce what is committed -- or it is already stale.
+
+    This is the test that keeps the page honest. It rebuilds into a
+    temporary folder and compares the extracted component lists, not the
+    whole file, because the header carries a generation date.
+    """
+    sys.path.insert(0, str(ROOT / "src" / "utils"))
+    import build_component_docs as builder
+
+    committed = (DOCS_HTML / "cgs_ai_components.html").read_text(encoding="utf-8")
+    found = re.search(r"const COMPONENTS = (\{.*?\n\});", committed, re.S)
+    assert found, "the page holds no COMPONENTS payload"
+    stored = json.loads(found.group(1))
+
+    fresh = {
+        "ps": builder.powershellComponents(ROOT / "src"),
+        "py": builder.pythonComponents(ROOT / "src"),
+        "sas": builder.sasComponents(ROOT / "src"),
+    }
+    for language in ("ps", "py", "sas"):
+        storedNames = [row["Name"] for row in stored[language]]
+        freshNames = [row["Name"] for row in fresh[language]]
+        assert storedNames == freshNames, (
+            f"the {language} tab is stale: re-run "
+            f"src/utils/build_component_docs.py "
+            f"(missing {sorted(set(freshNames) - set(storedNames))}, "
+            f"extra {sorted(set(storedNames) - set(freshNames))})")
+
+
+def test_every_sas_macro_in_the_source_reaches_the_page():
+    """Ten of eighteen were dropped at first, by a regex that stopped at ';'.
+
+    Their parameter comments say "semicolon-delimited", and a ';' inside a
+    /* */ annotation ended the signature match early. The page looked fine
+    -- it just quietly documented eight macros instead of eighteen, which
+    is exactly the failure a generated index is supposed to prevent.
+    """
+    sys.path.insert(0, str(ROOT / "src" / "utils"))
+    import build_component_docs as builder
+
+    inSource = set()
+    for path in (ROOT / "src" / "sas").glob("*.sas"):
+        inSource.update(re.findall(r"(?im)^\s*%macro\s+([A-Za-z0-9_]+)",
+                                   path.read_text(encoding="utf-8",
+                                                  errors="replace")))
+    harvested = {row["Name"] for row in builder.sasComponents(ROOT / "src")}
+    assert inSource == harvested, \
+        f"macros missing from the page: {sorted(inSource - harvested)}"
+
+
+def test_the_usage_column_names_the_required_parameters():
+    """Usage comes from the real signature, so it must name real parameters.
+
+    The first REQUIRED parameter of every macro was dropped at first: the
+    /* REQUIRED */ annotation trails its parameter but sits AFTER the
+    comma, so splitting on commas handed each comment to the NEXT
+    parameter and promoted an optional one in its place.
+    """
+    sys.path.insert(0, str(ROOT / "src" / "utils"))
+    import build_component_docs as builder
+
+    usage = {row["Name"]: row["Usage"]
+             for row in builder.sasComponents(ROOT / "src")}
+    expected = {
+        "scanFileSystem": "input_folder_root",
+        "formatData": "InputPath",
+        "sendEmail": "To",
+        "zipFolder": "FolderToZip",
+        "runSQLServerQuery": "SQL_Statement",
+    }
+    for macro, parameter in expected.items():
+        assert macro in usage, f"%{macro} is not on the page"
+        assert parameter in usage[macro], (
+            f"%{macro} usage omits its first required parameter "
+            f"{parameter}: {usage[macro]}")
