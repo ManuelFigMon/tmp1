@@ -78,6 +78,9 @@ def buildBody() -> str:
         "Function Reference",
         "Running cgs_ai in Visual Studio Code: A Brief Tutorial",
         "Cross-Language Parity and Conventions",
+        "Quickstart",
+        "The Lite Build",
+        "Tests and Companion Documents",
     ], start=1):
         x.append(bullet(f"{index}.  {title}"))
     x.append(pageBreak())
@@ -604,6 +607,102 @@ def buildBody() -> str:
     x.append(para(
         "The SAS macro takes engine=ps or engine=py, so the same macro call can "
         "run either implementation without changing any other argument."))
+
+    # ---------------- 11-13: merged in from README.md ----------------
+    #
+    # These three sections existed ONLY in README.md. A reader who opened
+    # README.docx -- the document the README itself calls "the full
+    # documentation" -- got no Lite build, no claims_report_pipeline, no
+    # way to run the tests and no pointer to the companion documents. The
+    # content lives here now so the .docx is a superset of the .md rather
+    # than a different document that happens to share its name.
+    x.append(pageBreak())
+    x.append(para("11. Quickstart", style="Heading1"))
+    x.append(para(
+        "From a clean checkout. The paths assume the package root; "
+        "requirements.txt and Examples.py moved into src\\py when the "
+        "entry points were grouped there."))
+    x.append(para(
+        "python -m venv .venv\n"
+        ".venv\\Scripts\\activate            # Linux/macOS: source .venv/bin/activate\n"
+        "pip install -r src\\py\\requirements.txt\n"
+        "copy .env.example .env             # then edit the paths\n"
+        "python src\\py\\Examples.py          # confirms the package imports",
+        style="Code"))
+    x.append(para("A first call, once that runs:"))
+    x.append(para(
+        "import cgs_ai\n"
+        "cgs_ai.scanFileSystem(input_folder_root=[r'\\\\srv\\logs'],\n"
+        "                      extract_keyword=['real time', 'cpu time'],\n"
+        "                      output_file_path='data/scan.csv',\n"
+        "                      metric_profile='sas_log')   # -> Excel + Metrics sheet",
+        style="Code"))
+
+    x.append(para("12. The Lite Build", style="Heading1"))
+    x.append(para(
+        "For end users who need a formatted report and a notification and "
+        "nothing else, src/py/lite/cgs_ai/__init__.py is a SINGLE "
+        "self-contained file. There is nothing to install: it is loaded "
+        "straight off the share."))
+    x.append(para(
+        "import runpy\n"
+        "SHARE = r'\\\\A70admed.com\\r1\\CGS\\DEPTS\\Nashville\\GSIT"
+        "\\7_DataAnalytics\\007_DataMart\\DMW\\UNIT\\code\\cgs_ai'\n"
+        "runpy.run_path(SHARE + r'\\src\\py\\lite\\cgs_ai\\__init__.py', "
+        "run_name='__init__')\n"
+        "from cgs_ai import formatCSV, sendEmail",
+        style="Code"))
+    x.append(para(
+        "Because the file sits in a folder named cgs_ai, it can also be "
+        "imported as an ordinary package, with no runpy at all:"))
+    x.append(para(
+        "import sys\n"
+        "sys.path.insert(0, SHARE + r'\\src\\py\\lite')\n"
+        "import cgs_ai",
+        style="Code"))
+    x.append(para("Why the runpy form works", style="Heading2"))
+    x.append(para(
+        "run_path executes the file; the file then registers itself in "
+        "sys.modules under the name cgs_ai, and that registration is what "
+        "makes the subsequent import succeed. If the full package has "
+        "already been imported, the lite build steps aside rather than "
+        "shadowing it, so loading it in a session that already has the real "
+        "package cannot silently downgrade what is available."))
+    x.append(para("The worked pipeline", style="Heading2"))
+    x.append(para(
+        "src/pipelines/claims_report_pipeline.py runs the four steps end to "
+        "end -- import, load, format, notify -- against "
+        "data/synthetic_medicare_claims_202.csv. The end-user instructions "
+        "are in docs/cgs_ai_Lite_Pipeline_OnePager.docx."))
+
+    x.append(para("13. Tests and Companion Documents", style="Heading1"))
+    x.append(para("Running the tests", style="Heading2"))
+    x.append(para("pytest -q", style="Code"))
+    x.append(para(
+        "Run from the package root. The suite covers the Python "
+        "implementations, cross-language parity between the PowerShell and "
+        "Python twins, the lite build's published surface, and the "
+        "generated documents."))
+    x.append(para("Companion documents", style="Heading2"))
+    x.append(table(
+        ["Document", "What it is"],
+        [["docs/misc/CGS_AI_Presentation.pptx",
+          "The briefing deck, \u201cFrom GUI to Code using CGS_AI\u201d. "
+          "Regenerate with: python src/utils/build_presentation.py "
+          "<template.pptx> docs/misc/CGS_AI_Presentation.pptx"],
+         ["docs/cgs_ai_Lite_Pipeline_OnePager.docx",
+          "End-user instructions for the lite pipeline."],
+         ["docs/html/cgs_ai_components.html",
+          "Searchable index of every PowerShell script, Python module and "
+          "SAS macro, with the call signature of each."],
+         ["src/config/README.md",
+          "Where the package lives and how to move it."],
+         ["src/py/README.md",
+          "Running and building from the Python entry-point folder."]],
+        [3600, 6600]))
+    x.append(para(
+        "get_comments, which retrieves public comments from Regulations.gov, "
+        "is documented with the other functions in section 8."))
 
     return "".join(x)
 

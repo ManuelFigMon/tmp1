@@ -3920,3 +3920,141 @@ def test_the_usage_column_names_the_required_parameters():
         assert parameter in usage[macro], (
             f"%{macro} usage omits its first required parameter "
             f"{parameter}: {usage[macro]}")
+
+
+# --- every .md has a .docx twin, and nothing was lost -----------------------
+
+def _projectMarkdown():
+    """Project Markdown files, build caches excluded."""
+    return [path for path in sorted(ROOT.rglob("*.md"))
+            if not any(part in {".pytest_cache", "__pycache__", ".git",
+                                ".venv", "node_modules"}
+                       for part in path.parts)]
+
+
+def test_every_markdown_file_has_a_docx_twin():
+    """A reader who only opens Word must see the same documents."""
+    assert _projectMarkdown(), "no Markdown found -- the glob is wrong"
+    missing = [path.relative_to(ROOT).as_posix() for path in _projectMarkdown()
+               if not path.with_suffix(".docx").is_file()]
+    assert not missing, f"Markdown with no .docx twin: {missing}"
+
+
+def test_no_markdown_content_is_missing_from_its_docx():
+    """The .docx may LOOK different; it may not SAY less.
+
+    Compares words rather than formatting, which is what "no content lost"
+    means here.
+
+    README.md is EXCLUDED from this phrase-level sweep, on purpose. Its
+    .docx is not a conversion -- it is built from readme_content.py and is
+    a much larger document that covers the same ground in its own words,
+    so a near-verbatim probe reports differences that are not losses. It
+    also legitimately omits one thing: README.md's own pointer saying
+    "full documentation is in README.docx", which would be absurd inside
+    README.docx. The two tests below check that file by FACT instead --
+    every function, every optional package and every merged section.
+    """
+    pytest.importorskip("docx")
+    sys.path.insert(0, str(ROOT / "src" / "utils"))
+    from build_md_docx import contentMissingFrom
+
+    failures = {}
+    for path in _projectMarkdown():
+        if path == ROOT / "README.md":
+            continue
+        missing = contentMissingFrom(path, path.with_suffix(".docx"))
+        if missing:
+            failures[path.relative_to(ROOT).as_posix()] = missing[:3]
+    assert not failures, f"content present in the .md but not the .docx: {failures}"
+
+
+def test_the_readme_docx_keeps_the_sections_merged_in_from_the_markdown():
+    """Named explicitly, so a regenerate cannot quietly drop them again.
+
+    README.docx is generated from readme_content.py, NOT from README.md.
+    Before the merge it was missing the whole Lite build, the worked
+    pipeline, how to run the tests and the companion documents -- while
+    README.md called it "the full documentation".
+    """
+    pytest.importorskip("docx")
+    sys.path.insert(0, str(ROOT / "src" / "utils"))
+    from build_md_docx import docxText
+
+    body = docxText(ROOT / "README.docx")
+    for topic in ("Lite Build", "run_path", "sys.modules", "steps aside",
+                  "ordinary package", "claims_report_pipeline",
+                  "synthetic_medicare_claims_202", "OnePager",
+                  "python -m venv", "pytest -q", "get_comments",
+                  "CGS_AI_Presentation"):
+        assert topic.replace("`", "") in body, \
+            f"README.docx no longer mentions {topic!r}; re-run " \
+            f"src/utils/readme_content.py after editing it"
+
+    # Every function and optional package the Markdown names. These ARE in
+    # README.docx, in its own richer wording rather than the Markdown's
+    # one-line table, which is why the phrase-level sweep above skips this
+    # file and this fact-level check stands in for it.
+    for function in ("scanFileSystem", "runSQLServerQuery", "formatData",
+                     "formatCSV", "downloadBulkFiles", "sendEmail",
+                     "convertSAS2Pandas", "copyExcelSheet2CSV",
+                     "collectSystemMetrics", "zipFolder",
+                     "runFilescanPipeline", "get_comments"):
+        assert function in body, f"README.docx does not document {function}"
+    for package in ("openpyxl", "pandas", "pyodbc", "psutil"):
+        assert package in body, \
+            f"README.docx no longer names the optional package {package}"
+
+
+def test_the_readme_docx_describes_the_current_folder_layout():
+    """It was committed stale: the tree still showed the pre-move layout.
+
+    readme_content.py was updated when the entry points moved into src/py,
+    but README.docx was never regenerated, so the document on disk sent
+    readers to paths that no longer existed.
+    """
+    pytest.importorskip("docx")
+    sys.path.insert(0, str(ROOT / "src" / "utils"))
+    from build_md_docx import docxText
+
+    body = docxText(ROOT / "README.docx")
+    assert "src/config/" in body or "config/" in body, \
+        "the tree predates src/config"
+    assert "main.py, Examples.py" in body or "entry points" in body, \
+        "the tree still shows the entry points at the package root"
+
+
+def test_the_markdown_converter_handles_the_markup_the_package_uses(tmp_path):
+    """Headings, nested emphasis and double-backtick spans all caught bugs.
+
+    Each assertion below is a bug that shipped in the first run of the
+    converter: a heading kept its literal backticks, bold-wrapping-code
+    kept its backticks because the match never recursed, and a
+    double-backtick span (Markdown's way to hold a literal backtick) was
+    mis-parsed by a single-backtick pattern.
+    """
+    pytest.importorskip("docx")
+    sys.path.insert(0, str(ROOT / "src" / "utils"))
+    from build_md_docx import convertMarkdown, docxText
+
+    source = tmp_path / "sample.md"
+    source.write_text(
+        "# `src/config` title\n\n"
+        "Open **`paths.ini`** and edit it.\n\n"
+        "Press ``Ctrl+` `` to open a terminal.\n\n"
+        "| Col A | Col B |\n|---|---|\n| one | two |\n\n"
+        "- a bullet with `code`\n1. a numbered item\n\n"
+        "> a quoted line\n\n"
+        "```\nliteral code\n```\n",
+        encoding="utf-8")
+    result = convertMarkdown(source, tmp_path / "sample.docx")
+    body = docxText(tmp_path / "sample.docx")
+
+    assert "src/config title" in body, "the heading lost or mangled its text"
+    assert "paths.ini" in body and "**" not in body, \
+        "nested code inside bold was not unwrapped"
+    assert "Ctrl+" in body, "the double-backtick span was dropped"
+    assert "Col A" in body and "two" in body, "the table did not render"
+    assert "a bullet with code" in body and "a numbered item" in body
+    assert "a quoted line" in body and "literal code" in body
+    assert result["Tables"] == 1 and result["CodeBlocks"] == 1
