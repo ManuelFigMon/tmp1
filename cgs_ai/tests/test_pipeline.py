@@ -1,6 +1,6 @@
 """Tests for the filescan pipeline, package exports and cross-language parity."""
 from __future__ import annotations
-import csv, platform, re, shutil, subprocess, sys, zipfile
+import csv, platform, re, shutil, subprocess, sys, time, zipfile
 from pathlib import Path
 import pytest
 
@@ -3631,3 +3631,181 @@ def test_the_sas_wrapper_sends_each_engine_the_flags_it_accepts():
     options = {option for action in buildArgParser()._actions
                for option in action.option_strings}
     assert pyFlags <= options, f"not in argparse: {sorted(pyFlags - options)}"
+
+
+# --- logConnection: the gap the by-name scan actually found -----------------
+
+LOG_CONNECTION_HEADER = "Time,State,RemoteAddress,RemotePort,ServerReachable"
+
+
+def _listener():
+    """A real listening socket with one real client attached.
+
+    Returns (port, [sockets to close]). Real sockets, not mocks: the whole
+    job of this module is reading the OS connection table, so a mock would
+    test the mock.
+    """
+    import socket as socketModule
+    import threading
+    server = socketModule.socket()
+    server.setsockopt(socketModule.SOL_SOCKET, socketModule.SO_REUSEADDR, 1)
+    server.bind(("127.0.0.1", 0))
+    server.listen(5)
+    port = server.getsockname()[1]
+    threading.Thread(target=lambda: server.accept(), daemon=True).start()
+    client = socketModule.create_connection(("127.0.0.1", port))
+    time.sleep(0.2)
+    return port, [client, server]
+
+
+def test_log_connection_exists_in_python_at_all():
+    """It was the one REAL gap the by-callable-name scan turned up.
+
+    It had a PowerShell script and a SAS macro and no Python twin, which
+    the earlier by-file-name scan could not see because it only compared
+    file stems and logConnection.ps1 had no .py beside it to compare to.
+    """
+    from src.py.logConnection import (HEADER, buildArgParser, logConnection,
+                                      readConnections, testTcpPort)
+    assert HEADER == LOG_CONNECTION_HEADER, \
+        "the CSV must match the PowerShell twin column for column"
+    assert callable(logConnection) and callable(readConnections)
+    assert callable(testTcpPort) and callable(buildArgParser)
+
+
+@pytest.mark.skipif(platform.system() == "Windows",
+                    reason="reads /proc/net/tcp; Windows uses netstat instead")
+def test_log_connection_sees_a_real_connection_on_a_real_port():
+    """Against a live socket, because the point is reading the OS table."""
+    from src.py.logConnection import readConnections
+    port, sockets = _listener()
+    try:
+        rows = readConnections(port=port)
+        assert rows, f"no connection seen on port {port}, which is live"
+        assert all(row["LocalPort"] == port for row in rows)
+        assert any(row["State"] in ("Established", "Listen", "CloseWait")
+                   for row in rows), [row["State"] for row in rows]
+    finally:
+        for sock in sockets:
+            sock.close()
+
+
+def test_the_reachability_probe_tells_open_from_closed():
+    """ServerReachable is the column that separates a timeout from an outage."""
+    from src.py.logConnection import testTcpPort
+    port, sockets = _listener()
+    try:
+        assert testTcpPort("127.0.0.1", port) is True
+        assert testTcpPort("127.0.0.1", 9) is False          # discard, closed
+        assert testTcpPort("no-such-host.invalid", 80) is False
+        assert testTcpPort("", port) is False                 # no host given
+    finally:
+        for sock in sockets:
+            sock.close()
+
+
+def test_a_quiet_sample_is_written_as_a_row_not_as_a_missing_line(tmp_path):
+    """State=none is the whole point: a gap must be visible in the series.
+
+    Without the row, "the connection dropped" and "the script died" look
+    identical in the CSV, which is the question the file exists to answer.
+    """
+    from src.py.logConnection import logConnection
+    output = tmp_path / "quiet.csv"
+    result = logConnection(output_file_path=str(output), port=9,
+                           interval_seconds=1, Samples=2)
+    lines = output.read_text(encoding="utf-8").strip().splitlines()
+    assert lines[0] == LOG_CONNECTION_HEADER
+    assert len(lines) == 3, lines
+    assert all(line.split(",")[1] == "none" for line in lines[1:]), lines
+    assert result["Samples"] == 2 and result["Mode"] == "SERVER"
+
+
+def test_repeat_runs_extend_one_series_instead_of_restarting_it(tmp_path):
+    """The header is written once; a second run appends beneath it."""
+    from src.py.logConnection import logConnection
+    output = tmp_path / "series.csv"
+    logConnection(output_file_path=str(output), port=9, interval_seconds=1,
+                  Samples=2)
+    logConnection(output_file_path=str(output), port=9, interval_seconds=1,
+                  Samples=1)
+    text = output.read_text(encoding="utf-8")
+    assert text.count(LOG_CONNECTION_HEADER) == 1, "the header was repeated"
+    assert len([line for line in text.strip().splitlines()[1:] if line]) == 3
+
+
+def test_client_mode_fills_in_the_reachability_column(tmp_path):
+    """SERVER mode leaves it blank; CLIENT mode must not."""
+    from src.py.logConnection import logConnection
+    port, sockets = _listener()
+    try:
+        output = tmp_path / "client.csv"
+        result = logConnection(output_file_path=str(output), port=port,
+                               interval_seconds=1, Samples=1,
+                               server_host="127.0.0.1")
+        assert result["Mode"] == "CLIENT"
+        rows = output.read_text(encoding="utf-8").strip().splitlines()[1:]
+        assert rows, "CLIENT mode wrote no rows"
+        assert all(row.split(",")[4] == "True" for row in rows), rows
+    finally:
+        for sock in sockets:
+            sock.close()
+
+
+def test_log_connection_rejects_the_parameters_the_powershell_twin_rejects(tmp_path):
+    """Same guards, same messages, so the two behave alike when misused."""
+    from src.py.logConnection import logConnection, main
+    with pytest.raises(ValueError, match="output_file_path"):
+        logConnection()
+    with pytest.raises(ValueError, match="1 or more"):
+        logConnection(output_file_path=str(tmp_path / "x.csv"),
+                      interval_seconds=0)
+    with pytest.raises(ValueError, match="1 or more"):
+        logConnection(output_file_path=str(tmp_path / "x.csv"),
+                      duration_minutes=0)
+    # The CLI turns those into exit code 2 rather than a traceback.
+    assert main(["--output-file-path", ""]) == 2
+    assert main(["--output-file-path", str(tmp_path / "y.csv"),
+                 "--interval-seconds", "0"]) == 2
+
+
+def test_main_py_forwards_its_arguments_to_every_command():
+    """main.py dropped `rest` on filescanPipeline, the same bug as __main__.
+
+    `python main.py filescanPipeline --input-folder-root X` called
+    runFilescanPipeline() with NO arguments, so it scanned DEFAULT_ROOTS and
+    reported success. Checked by source, because running every command here
+    would mean a real scan per command.
+    """
+    source = (ROOT / "src" / "py" / "main.py").read_text(encoding="utf-8")
+    # Comments mention the old broken call by name, so strip them before
+    # looking -- an earlier version of this assertion matched its own
+    # explanatory comment and failed on a file that was already correct.
+    code = "\n".join(line.split("#")[0] for line in source.splitlines())
+    assert "runFilescanPipeline()" not in code, \
+        "main.py calls the pipeline with no arguments, dropping every flag"
+    for command in ("filescanPipeline", "logConnection", "scanFileSystem"):
+        assert f'"{command}"' in source, f"{command} is not registered"
+    # Each dispatch branch must pass `rest` on.
+    branches = re.findall(r'if command == "(\w+)":(.*?)(?=\n    if |\n\n)',
+                          source, re.S)
+    for name, body in branches:
+        if name == "hello":
+            continue                       # takes no arguments
+        assert "rest" in body, f"the {name} branch does not forward its arguments"
+
+
+def test_the_parity_checker_reports_no_missing_capability():
+    """src/utils/check_parity.py is the tool; this runs it.
+
+    It exits 1 when a public capability is absent from a language that
+    should have it, so this test is the gate. The two SAS-only-by-design
+    capabilities are listed in the tool with their reasons and do not fail.
+    """
+    checker = ROOT / "src" / "utils" / "check_parity.py"
+    assert checker.is_file(), "the parity checker is missing"
+    completed = subprocess.run([sys.executable, str(checker)],
+                               capture_output=True, text=True, timeout=120)
+    assert completed.returncode == 0, (
+        f"the parity checker found a real gap:\n{completed.stdout[-2000:]}")
+    assert "every public capability is present" in completed.stdout

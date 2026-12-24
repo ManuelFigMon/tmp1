@@ -38,6 +38,7 @@ COMMANDS = {
     "scanFileSystem": "src.py.scanFileSystem",
     "hello": None,
     "filescanPipeline": "src.pipelines.filescan_pipeline",
+    "logConnection": "src.py.logConnection",
 }
 
 
@@ -60,9 +61,15 @@ def main(argv=None) -> int:
         from src.py.scanFileSystem import main as scanMain
         return scanMain(rest)
     if command == "filescanPipeline":
-        from src.pipelines.filescan_pipeline import runFilescanPipeline
-        runFilescanPipeline()
-        return 0
+        # `rest` MUST be forwarded. This used to call runFilescanPipeline()
+        # with no arguments, so every flag after the command name was
+        # dropped and the pipeline ran on DEFAULT_ROOTS while reporting
+        # success -- the same fault that __main__ in that module had.
+        from src.pipelines.filescan_pipeline import main as pipelineMain
+        return pipelineMain(rest)
+    if command == "logConnection":
+        from src.py.logConnection import main as connectionMain
+        return connectionMain(rest)
 
     print(f"unknown command: {command}. Use --list to see the options.",
           file=sys.stderr)
