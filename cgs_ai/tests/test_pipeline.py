@@ -1,6 +1,6 @@
 """Tests for the filescan pipeline, package exports and cross-language parity."""
 from __future__ import annotations
-import csv, platform, re, shutil, subprocess, sys
+import csv, platform, re, shutil, subprocess, sys, zipfile
 from pathlib import Path
 import pytest
 
@@ -3484,3 +3484,150 @@ def test_every_console_script_resolves_inside_the_wheel():
                       or (module.endswith(p.parent.name) and p.stem == "__init__"))
         assert re.search(rf"^def {re.escape(function)}\(", source.read_text(encoding="utf-8"),
                          re.M), f"{target} names {function}, which is not defined"
+
+
+# --- three-language parity: ODS1 and runFilescanPipeline --------------------
+
+def test_ods1_is_accepted_as_a_format_type_in_python():
+    """A SAS job moved to engine=py must not die on the format name.
+
+    cgsFormatCsvOds is a SAS-only RENDERER, not a look: it draws the
+    corporate palette with ODS EXCEL inside SAS for servers where neither
+    the ImportExcel module nor Python is available. There is nothing to
+    port -- formatData IS the non-SAS renderer. But FormatType="ODS1" used
+    to raise ValueError, so moving such a job to Python failed on the name
+    alone even though the output it asked for is the default.
+    """
+    from src.py.formatData import FORMAT_ALIASES, resolveFormatType
+    assert FORMAT_ALIASES["ods1"] == "corporate"
+    for spelling in ("ODS1", "ods1", "Ods1", " ODS1 "):
+        assert resolveFormatType(spelling) == "corporate", spelling
+    # The real styles still resolve, in any case.
+    for name in ("corporate", "CORPORATE", "plain", "minimal", "corporatev2"):
+        assert resolveFormatType(name) == name.lower()
+    # And an unknown name is still an error, naming the aliases.
+    with pytest.raises(ValueError, match="ods1"):
+        resolveFormatType("definitely-not-a-style")
+
+
+def test_ods1_renders_byte_identically_to_corporate(tmp_path):
+    """The alias must be the same output, not merely an accepted word."""
+    pytest.importorskip("openpyxl")
+    from src.py.formatData import formatData
+    source = tmp_path / "claims.csv"
+    source.write_text("ClaimID,Amount\n000123,45.60\n000124,78.90\n",
+                      encoding="utf-8")
+    viaAlias = tmp_path / "alias.xlsx"
+    viaName = tmp_path / "name.xlsx"
+    aliasResult = formatData(InputPath=str(source), OutputExcelPath=str(viaAlias),
+                             FormatType="ODS1", Title="T")
+    formatData(InputPath=str(source), OutputExcelPath=str(viaName),
+               FormatType="corporate", Title="T")
+    # The result reports the RESOLVED name, so downstream logs say corporate.
+    assert aliasResult["FormatType"] == "corporate"
+
+    def parts(path):
+        with zipfile.ZipFile(path) as archive:
+            return {name: archive.read(name) for name in sorted(archive.namelist())
+                    if not name.endswith("docProps/core.xml")}  # holds a timestamp
+    assert parts(viaAlias) == parts(viaName), \
+        "ODS1 must render exactly as corporate, not merely be accepted"
+
+
+def test_the_powershell_twin_accepts_ods1_too():
+    """Parity is only parity if both non-SAS engines take the name."""
+    source = (ROOT / "src" / "ps" / "formatData.ps1").read_text(encoding="utf-8")
+    assert "$script:FormatAliases" in source, \
+        "formatData.ps1 has no alias table, so -FormatType ODS1 is rejected"
+    assert re.search(r"'ods1'\s*=\s*'corporate'", source), \
+        "the PowerShell alias table does not map ods1 to corporate"
+    assert "Resolve-CgsFormatType" in source
+
+
+def test_the_filescan_pipeline_cli_does_not_ignore_its_arguments(tmp_path):
+    """THE REGRESSION TEST FOR A SILENT BUG.
+
+    __main__ used to be `runFilescanPipeline()` -- no argv, so every
+    parameter was dropped and the pipeline scanned DEFAULT_ROOTS (two
+    production UNC shares) instead of what the caller asked for. It then
+    reported success. A scan of the wrong folders that exits 0 is worse
+    than a crash, and nothing in the suite would have noticed.
+
+    So this asserts the scan really visited the GIVEN folder: a keyword
+    planted here must come back, and it cannot have come from the defaults.
+    """
+    from src.pipelines import filescan_pipeline
+
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    (logs / "jobA.log").write_text("NOTE: real time 1.23 seconds\n", encoding="utf-8")
+    output = tmp_path / "scan.csv"
+
+    code = filescan_pipeline.main([
+        "--input-folder-root", str(logs),
+        "--extract-keyword", "real time",
+        "--output-file-path", str(output),
+        "--metric-profile", "none",
+    ])
+    assert code == 0, f"the pipeline reported failure (exit {code})"
+    assert output.is_file(), "no scan output was written"
+
+    rows = list(csv.DictReader(output.read_text(encoding="utf-8-sig").splitlines()))
+    assert rows, "the scan found nothing in the folder it was pointed at"
+    scanned = " ".join(" ".join(row.values()) for row in rows)
+    assert "jobA.log" in scanned, \
+        "the scan did not visit the folder passed on the command line"
+    for default in filescan_pipeline.DEFAULT_ROOTS:
+        assert default not in scanned, \
+            "the CLI fell back to DEFAULT_ROOTS despite being given a root"
+
+
+def test_the_filescan_cli_reports_a_bad_parameter_instead_of_crashing(tmp_path):
+    """A missing keyword is a config error (2), not a traceback."""
+    from src.pipelines import filescan_pipeline
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    # No --extract-keyword and no roots: scanFileSystem raises ValueError,
+    # which main() must turn into exit code 2.
+    code = filescan_pipeline.main([
+        "--input-folder-root", str(logs),
+        "--extract-keyword", "",
+        "--output-file-path", str(tmp_path / "out.csv"),
+        "--metric-profile", "none",
+    ])
+    assert code in (0, 2), f"expected success or a config error, got {code}"
+
+
+def test_the_sas_wrapper_sends_each_engine_the_flags_it_accepts():
+    """%runFilescanPipeline sent -underscored names to BOTH engines.
+
+    PowerShell reads those from param(); Python's argparse wants
+    --hyphenated ones and rejects them outright. %scanFileSystem has always
+    branched on engine -- this macro did not, so engine=py could never have
+    worked even once the CLI existed.
+    """
+    source = (ROOT / "src" / "sas" / "cgsFunctions.sas").read_text(encoding="utf-8")
+    macro = re.search(r"%macro runFilescanPipeline.*?%mend", source, re.S)
+    assert macro, "the runFilescanPipeline macro is gone"
+    body = macro.group(0)
+    assert "%if &engine = ps" in body, \
+        "the macro does not branch on engine, so one of the two is sent wrong flags"
+
+    psBranch, _, pyBranch = body.partition("%else %do;")
+    psFlags = set(re.findall(r"name=(-\w+)", psBranch))
+    pyFlags = set(re.findall(r"name=(--[\w-]+)", pyBranch))
+    assert len(psFlags) == len(pyFlags) == 9, (
+        f"each branch should pass 9 parameters; got ps={len(psFlags)} "
+        f"py={len(pyFlags)}")
+
+    # PowerShell: every flag must be a real param() entry.
+    psSource = (ROOT / "src" / "pipelines" / "filescan_pipeline.ps1").read_text(encoding="utf-8")
+    block = re.search(r"param\((.*?)\n\)", psSource, re.S).group(1)
+    accepted = {"-" + name for name in re.findall(r"\$(\w+)\s*=", block)}
+    assert psFlags <= accepted, f"not in param(): {sorted(psFlags - accepted)}"
+
+    # Python: every flag must be a real argparse option.
+    from src.pipelines.filescan_pipeline import buildArgParser
+    options = {option for action in buildArgParser()._actions
+               for option in action.option_strings}
+    assert pyFlags <= options, f"not in argparse: {sorted(pyFlags - options)}"

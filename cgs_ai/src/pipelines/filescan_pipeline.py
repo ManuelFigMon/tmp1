@@ -31,6 +31,7 @@
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -158,5 +159,81 @@ def runFilescanPipeline(
     return {"Scan": scan, "Report": report, "Email": email, "Steps": steps}
 
 
+#: Exit codes, matching src/py/scanFileSystem.py.
+EXIT_OK, EXIT_CONFIG_ERROR, EXIT_IO_ERROR = 0, 2, 3
+
+
+def buildArgParser() -> "argparse.ArgumentParser":
+    """Command-line interface for the pipeline.
+
+    Flags are --hyphenated, which is the convention the SAS wrappers use
+    for engine=py (engine=ps gets -underscored names). See the py branch of
+    %scanFileSystem in src/sas/cgsFunctions.sas.
+
+    List parameters take ONE string, semicolon-delimited, because that is
+    how %cgsRun passes a list on a command line -- asList() splits it. They
+    also accept repeated values for interactive use.
+    """
+    parser = argparse.ArgumentParser(
+        prog="filescan_pipeline.py",
+        description="Scan log folders for keywords, style the result as a "
+                    "workbook, and email a completion notice.")
+    parser.add_argument("--input-folder-root", nargs="+", default=None,
+                        help="roots to scan; semicolon-delimited or repeated")
+    parser.add_argument("--extract-keyword", nargs="+", default=None,
+                        help="keywords to find; semicolon-delimited or repeated")
+    parser.add_argument("--output-file-path", default=None)
+    parser.add_argument("--excel-output-path", default=None)
+    parser.add_argument("--metric-profile", default="sas_log")
+    parser.add_argument("--email-to", nargs="*", default=None,
+                        help="recipients; when empty the email step is skipped")
+    parser.add_argument("--email-from", default="")
+    parser.add_argument("--email-subject", default="")
+    parser.add_argument("--format-type", default="corporate",
+                        help="formatCSV style; ODS1 is accepted as an alias "
+                             "for corporate")
+    return parser
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    """Parse the command line and run the pipeline.
+
+    THIS EXISTS BECAUSE __main__ USED TO IGNORE sys.argv. It called
+    runFilescanPipeline() with no arguments at all, so every parameter the
+    caller passed was silently dropped and the pipeline ran on
+    DEFAULT_ROOTS and DEFAULT_KEYWORDS instead. Silently: the run looked
+    like a success and wrote a report for the wrong folders, which is worse
+    than a crash. %runFilescanPipeline(engine=py, ...) was affected, as was
+    any scheduled task invoking this file directly.
+
+    Args:
+        argv (list[str]) - arguments to parse; defaults to sys.argv[1:].
+
+    Returns:
+        int - 0 on success, 2 on a bad parameter, 3 on an I/O failure.
+    """
+    args = buildArgParser().parse_args(argv)
+    try:
+        result = runFilescanPipeline(
+            input_folder_root=args.input_folder_root,
+            extract_keyword=args.extract_keyword,
+            output_file_path=args.output_file_path,
+            excel_output_path=args.excel_output_path,
+            metric_profile=args.metric_profile,
+            email_to=args.email_to or (),
+            email_from=args.email_from,
+            email_subject=args.email_subject,
+            format_type=args.format_type,
+        )
+    except ValueError as exc:
+        logError(f"invalid parameter: {exc}")
+        return EXIT_CONFIG_ERROR
+    except OSError as exc:
+        logError(f"could not read or write a file: {exc}")
+        return EXIT_IO_ERROR
+    logInfo(f"steps completed: {', '.join(result['Steps'])}")
+    return EXIT_OK
+
+
 if __name__ == "__main__":
-    runFilescanPipeline()
+    sys.exit(main())

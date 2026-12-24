@@ -574,21 +574,45 @@
     email_to          =,
     email_from        =,
     email_subject     =,
+    format_type       = corporate, /* corporate|corporatev2|plain|minimal  */
+                                   /* ODS1 is accepted as an alias for     */
+                                   /* corporate by both engines.           */
     engine            = ps,
     debug             = 0
 );
 /* End-to-end pipeline: scanFileSystem -> formatCSV -> sendEmail.
    Use in claims processing: nightly sweep of SAS job logs for timing and
-   error keywords, delivered to the operations mailbox as a workbook.      */
+   error keywords, delivered to the operations mailbox as a workbook.
+
+   THE TWO ENGINES TAKE DIFFERENT FLAG SPELLINGS, so this macro branches
+   exactly as %scanFileSystem does: PowerShell reads -underscored names
+   from its param() block, Python reads --hyphenated ones from argparse.
+   This macro used to send -underscored names to BOTH. PowerShell was fine;
+   Python rejected them, and before the CLI existed it ignored them
+   entirely and silently scanned DEFAULT_ROOTS instead.                    */
   %cgsResetArgs;
-  %cgsAddArg(name=-input_folder_root, value=%superq(input_folder_root));
-  %cgsAddArg(name=-extract_keyword,   value=%superq(extract_keyword));
-  %cgsAddArg(name=-output_file_path,  value=%superq(output_file_path));
-  %cgsAddArg(name=-excel_output_path, value=%superq(excel_output_path));
-  %cgsAddArg(name=-metric_profile,    value=&metric_profile);
-  %cgsAddArg(name=-email_to,          value=%superq(email_to));
-  %cgsAddArg(name=-email_from,        value=%superq(email_from));
-  %cgsAddArg(name=-email_subject,     value=%superq(email_subject));
+  %if &engine = ps %then %do;
+    %cgsAddArg(name=-input_folder_root, value=%superq(input_folder_root));
+    %cgsAddArg(name=-extract_keyword,   value=%superq(extract_keyword));
+    %cgsAddArg(name=-output_file_path,  value=%superq(output_file_path));
+    %cgsAddArg(name=-excel_output_path, value=%superq(excel_output_path));
+    %cgsAddArg(name=-metric_profile,    value=&metric_profile);
+    %cgsAddArg(name=-email_to,          value=%superq(email_to));
+    %cgsAddArg(name=-email_from,        value=%superq(email_from));
+    %cgsAddArg(name=-email_subject,     value=%superq(email_subject));
+    %cgsAddArg(name=-format_type,       value=&format_type);
+  %end;
+  %else %do;
+    %cgsAddArg(name=--input-folder-root, value=%superq(input_folder_root));
+    %cgsAddArg(name=--extract-keyword,   value=%superq(extract_keyword));
+    %cgsAddArg(name=--output-file-path,  value=%superq(output_file_path));
+    %cgsAddArg(name=--excel-output-path, value=%superq(excel_output_path));
+    %cgsAddArg(name=--metric-profile,    value=&metric_profile);
+    %cgsAddArg(name=--email-to,          value=%superq(email_to));
+    %cgsAddArg(name=--email-from,        value=%superq(email_from));
+    %cgsAddArg(name=--email-subject,     value=%superq(email_subject));
+    %cgsAddArg(name=--format-type,       value=&format_type);
+  %end;
   %cgsRun(engine=&engine, script=filescan_pipeline.%sysfunc(ifc(&engine=ps,ps1,py)),
           taskname=cgspipe, debug=&debug);
 %mend runFilescanPipeline;

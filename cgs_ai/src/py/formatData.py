@@ -31,7 +31,9 @@
     InputPath       (REQUIRED, str) - source .csv or .xlsx.
     OutputExcelPath (REQUIRED, str) - destination .xlsx.
     FormatType      (optional, str, default "corporate") - corporate |
-                      corporatev2 | plain | minimal.
+                      corporatev2 | plain | minimal. ODS1 is accepted as an
+                      alias for corporate, so a SAS job that asks for the
+                      ODS renderer still runs here.
     SheetName       (optional, str, default "Report") - the OUTPUT sheet.
     Title           (optional, str) - banner text; defaults to the file name.
     InputSheet      (optional, str|int) - which worksheet to read when the
@@ -75,6 +77,49 @@ STRIPED_FORMATS = frozenset({"corporate", "corporatev2"})
 DEFAULT_FORMAT_TYPE = "corporate"
 MAX_COLUMN_WIDTH = 60
 
+#: Aliases accepted for FormatType, case-insensitively.
+#:
+#: ODS1 is a SAS-only RENDERER, not a look: %formatCSV(FormatType=ODS1)
+#: draws the corporate palette with ODS EXCEL inside SAS, for servers where
+#: the PowerShell ImportExcel module and Python are both unavailable. There
+#: is nothing to port -- this file already IS the non-SAS renderer.
+#:
+#: The name is accepted all the same, because a SAS job moved to engine=py
+#: otherwise dies on "unknown FormatType 'ODS1'" even though the output it
+#: asks for is exactly what this function produces by default. The SAS
+#: macro's own comment promises ODS1 "produces the same look as corporate",
+#: so corporate is what it maps to.
+FORMAT_ALIASES: Dict[str, str] = {
+    "ods1": "corporate",
+}
+
+
+def resolveFormatType(FormatType: str = DEFAULT_FORMAT_TYPE) -> str:
+    """Map a FormatType, or one of its aliases, to a key of FORMAT_STYLES.
+
+    Args:
+        FormatType (str) - a FORMAT_STYLES key or a FORMAT_ALIASES key, in
+                           any letter case.
+
+    Returns:
+        str - the FORMAT_STYLES key to render with.
+
+    Raises:
+        ValueError - the name is neither a style nor an alias.
+    """
+    name = str(FormatType or "").strip()
+    if name in FORMAT_STYLES:
+        return name
+    lowered = name.lower()
+    if lowered in FORMAT_STYLES:
+        return lowered
+    if lowered in FORMAT_ALIASES:
+        return FORMAT_ALIASES[lowered]
+    raise ValueError(
+        f"unknown FormatType {FormatType!r}; expected one of: "
+        f"{', '.join(FORMAT_STYLES)}"
+        f" (or an alias: {', '.join(sorted(FORMAT_ALIASES))})")
+
 
 #: Input extensions read as a workbook rather than as delimited text.
 EXCEL_EXTENSIONS = frozenset({".xlsx", ".xlsm"})
@@ -112,7 +157,10 @@ def formatData(InputPath: str = "", OutputExcelPath: str = "",
         InputPath (str)       - REQUIRED source .csv or .xlsx.
         OutputExcelPath (str) - REQUIRED destination .xlsx.
         FormatType (str)      - corporate (default) | corporatev2 |
-                                plain | minimal. "corporate" and
+                                plain | minimal; case-insensitive, and
+                                "ODS1" is accepted as an alias for
+                                corporate (see FORMAT_ALIASES).
+                                "corporate" and
                                 "corporatev2" are a navy banner, blue header
                                 and zebra striping; they render identically,
                                 with corporatev2 reserved as the versioned
@@ -146,9 +194,8 @@ def formatData(InputPath: str = "", OutputExcelPath: str = "",
         raise ValueError("required parameter 'InputPath' is missing or empty")
     if not OutputExcelPath or not str(OutputExcelPath).strip():
         raise ValueError("required parameter 'OutputExcelPath' is missing or empty")
-    if FormatType not in FORMAT_STYLES:
-        raise ValueError(f"unknown FormatType {FormatType!r}; expected one of: "
-                         f"{', '.join(FORMAT_STYLES)}")
+    # Resolve aliases (ODS1 -> corporate) before anything uses the name.
+    FormatType = resolveFormatType(FormatType)
     try:
         from openpyxl import Workbook
         from openpyxl.styles import Alignment, Font, PatternFill

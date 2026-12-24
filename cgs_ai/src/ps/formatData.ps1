@@ -32,6 +32,8 @@
     -InputPath (REQUIRED)  -- .csv or .xlsx
     -OutputExcelPath (REQUIRED)
     -FormatType (default corporate; corporate|corporatev2|plain|minimal)
+                ODS1 is accepted as an alias for corporate, so a SAS job
+                that asks for the ODS renderer still runs here.
     -SheetName (default Report)   -- the OUTPUT worksheet
     -Title (defaults to the input file name)
     -InputSheet -- which worksheet to read from an .xlsx input; default first
@@ -75,6 +77,36 @@ $script:FormatStyles = @{
 
 # Format types that get zebra striping -- matches STRIPED_FORMATS in Python.
 $script:StripedFormats = @('corporate', 'corporatev2')
+
+# Aliases accepted for -FormatType -- matches FORMAT_ALIASES in Python.
+#
+# ODS1 is a SAS-only RENDERER, not a look: %formatCSV(FormatType=ODS1) draws
+# the corporate palette with ODS EXCEL inside SAS, for servers where this
+# module and Python are both unavailable. There is nothing to port -- this
+# script already IS the non-SAS renderer. The name is accepted so that a SAS
+# job moved to engine=ps does not fail on "unknown FormatType 'ODS1'" when
+# the output it asks for is what this script produces by default. The SAS
+# macro promises ODS1 "produces the same look as corporate".
+$script:FormatAliases = @{ 'ods1' = 'corporate' }
+
+function Resolve-CgsFormatType {
+    <# .SYNOPSIS Map a FormatType, or an alias, to a FormatStyles key.
+       .OUTPUTS [string] the style key, or $null when the name is unknown. #>
+    param([string] $Name)
+    if ([string]::IsNullOrWhiteSpace($Name)) { return $null }
+    $trimmed = $Name.Trim()
+    # Contains() on a hashtable is case-insensitive by default in
+    # PowerShell, so 'CORPORATE' resolves without lowering it first.
+    if ($script:FormatStyles.Contains($trimmed)) {
+        # Return the CANONICAL key, not what the caller typed: $StripedFormats
+        # is matched with -contains, which is case-insensitive, but the
+        # palette lookup and the log line both read better canonical.
+        return ($script:FormatStyles.Keys | Where-Object { $_ -eq $trimmed } | Select-Object -First 1)
+    }
+    $lowered = $trimmed.ToLowerInvariant()
+    if ($script:FormatAliases.Contains($lowered)) { return $script:FormatAliases[$lowered] }
+    return $null
+}
 
 $script:MaxColumnWidth = 60
 
@@ -331,10 +363,15 @@ function Invoke-Main {
     $source = if ($InputPath) { $InputPath } else { $InputCsvPath }
     if (-not $source)          { Write-CgsError "required parameter 'InputPath' is missing or empty"; return 2 }
     if (-not $OutputExcelPath) { Write-CgsError "required parameter 'OutputExcelPath' is missing or empty"; return 2 }
-    if (-not $script:FormatStyles.Contains($FormatType)) {
-        Write-CgsError ("unknown FormatType '$FormatType'; expected one of: " + (($script:FormatStyles.Keys | Sort-Object) -join ', '))
+    # Resolve aliases (ODS1 -> corporate) before anything reads the name.
+    $resolved = Resolve-CgsFormatType -Name $FormatType
+    if (-not $resolved) {
+        Write-CgsError ("unknown FormatType '$FormatType'; expected one of: " `
+            + (($script:FormatStyles.Keys | Sort-Object) -join ', ') `
+            + " (or an alias: " + (($script:FormatAliases.Keys | Sort-Object) -join ', ') + ")")
         return 2
     }
+    $FormatType = $resolved
     if ($Writer -notin @('auto', 'native', 'module')) {
         Write-CgsError "unknown Writer '$Writer'; expected one of: auto, native, module"
         return 2
