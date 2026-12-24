@@ -2,7 +2,7 @@
 =====================================================================
   Program Name  : readme_content.py
   Author        : Manuel Figallo
-  Purpose       : Assemble the README.docx content for cgs_ai.
+  Purpose       : Assemble the cgs_ai_Reference_Manual.docx content.
   Version       : 1.0beta
   Created       : 2026-08-26
   Last Modified : 2026-08-26
@@ -126,7 +126,9 @@ def buildBody() -> str:
         "maintain, test, scale, deploy and govern."))
     x.append(para(
         "cgs_ai/\n"
-        "├── README.docx\n"
+        "├── cgs_ai_Reference_Manual.docx   <-- THIS DOCUMENT (the full manual)\n"
+        "├── README.md                      the short landing page\n"
+        "├── README.docx                    README.md in Word form\n"
         "├── .env\n"
         "├── .gitignore\n"
         "├── docker-compose.yml\n"
@@ -153,7 +155,11 @@ def buildBody() -> str:
         style="Code"))
     x.append(table(
         ["Icon", "Folder / File", "Description"],
-        [["📄", "README.docx", "Project overview, setup, usage and examples."],
+        [["📄", "cgs_ai_Reference_Manual.docx",
+          "The full manual: this document. Folder structure, every function, "
+          "the VS Code tutorial, parity rules."],
+         ["📄", "README.md",
+          "The short landing page, and README.docx, its Word twin."],
          ["🛠️", "src/config/", "ALL configuration. paths.ini is where the package lives."],
          ["🔐", ".env", "Environment variables and API keys; never commit to GitHub."],
          ["🔶", ".gitignore", "Tells Git which files and folders to ignore."],
@@ -611,11 +617,13 @@ def buildBody() -> str:
     # ---------------- 11-13: merged in from README.md ----------------
     #
     # These three sections existed ONLY in README.md. A reader who opened
-    # README.docx -- the document the README itself calls "the full
-    # documentation" -- got no Lite build, no claims_report_pipeline, no
+    # this manual -- the document the README calls "the full
+    # documentation" -- had no Lite build, no claims_report_pipeline, no
     # way to run the tests and no pointer to the companion documents. The
-    # content lives here now so the .docx is a superset of the .md rather
-    # than a different document that happens to share its name.
+    # content lives here now, so the manual is a superset of README.md
+    # rather than a different document that merely shared its name. The
+    # shared name is gone too: this file was README.docx, which is what
+    # let the two drift unnoticed in the first place.
     x.append(pageBreak())
     x.append(para("11. Quickstart", style="Heading1"))
     x.append(para(
@@ -709,5 +717,5 @@ def buildBody() -> str:
 
 if __name__ == "__main__":
     output = sys.argv[1] if len(sys.argv) > 1 else str(
-        Path(__file__).resolve().parent.parent.parent / "README.docx")
+        Path(__file__).resolve().parent.parent.parent / "cgs_ai_Reference_Manual.docx")
     print("wrote", writeDocx(buildBody(), output))

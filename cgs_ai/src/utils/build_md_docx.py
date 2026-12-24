@@ -17,11 +17,17 @@
     it the other way round -- or letting both be edited -- is how the two
     drift, and a reader has no way to tell which copy is current.
 
-    README.docx is the ONE EXCEPTION and is deliberately skipped here. It
-    is a much larger document built from src/utils/readme_content.py, with
-    section numbering, eighteen tables and a VS Code tutorial that the
-    Markdown README never had. Overwriting it from README.md would destroy
-    most of it. build_readme_docx.py owns that file.
+    EVERY Markdown file is converted, README.md included. It used to be an
+    exception, because the file called README.docx was not a twin of it at
+    all: it was the full manual, built from src/utils/readme_content.py,
+    and converting README.md over it would have destroyed the section
+    numbering, the tables and the VS Code tutorial.
+
+    That manual is now named cgs_ai_Reference_Manual.docx, which is what
+    it is. The shared basename was the whole problem -- it implied the two
+    files said the same thing while one quietly held three times the
+    content -- so README.docx is now an ordinary, faithful conversion of
+    README.md like every other twin here.
 
     Supported Markdown: ATX headings, paragraphs, fenced code blocks,
     pipe tables, bullet and numbered lists (nested), block quotes,
@@ -49,14 +55,10 @@ from typing import Any, Dict, List, Optional, Tuple
 
 __version__ = "1.0beta"
 
-#: Markdown that is NOT converted here, and why.
-SKIP: Dict[str, str] = {
-    "README.md":
-        "README.docx is the richer document and is generated from "
-        "src/utils/readme_content.py by build_readme_docx.py. Converting "
-        "README.md over it would throw away the section numbering, the "
-        "eighteen tables and the VS Code tutorial.",
-}
+#: Markdown that is NOT converted here, and why. Empty on purpose: the one
+#: exception went away when the full manual stopped being called README.docx
+#: and took its own name, cgs_ai_Reference_Manual.docx.
+SKIP: Dict[str, str] = {}
 
 #: Folders never swept: build caches and anything not ours.
 SKIP_DIRS = {".pytest_cache", "__pycache__", ".git", ".venv", "node_modules"}
@@ -442,7 +444,11 @@ def contentMissingFrom(mdPath: Path, docxPath: Path) -> List[str]:
         plain = re.sub(r"^#{1,6}\s*", "", line)
         plain = re.sub(r"^\s*([-*]|\d+\.)\s+", "", plain)
         plain = re.sub(r"^\s*>\s?", "", plain)
-        plain = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", plain)
+        # Model what addInline does with a link rather than just dropping
+        # the target: it writes "text (href)", so a probe that kept only
+        # the text stopped matching at the inserted target.
+        plain = re.sub(r"\[([^\]]+)\]\(#[^)]*\)", r"\1", plain)
+        plain = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r"\1 (\2)", plain)
         plain = plain.replace("**", "").replace("*", "")
         plain = plain.replace("`", "").replace("|", " ")
         plain = re.sub(r"\s+", " ", plain).strip()

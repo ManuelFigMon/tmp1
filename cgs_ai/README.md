@@ -2,10 +2,12 @@
 
 **Version 1.0beta** — Claims intelligence toolkit for SAS, Python and PowerShell.
 
-> **Full documentation is in [`README.docx`](README.docx)**, which covers the
-> folder structure and why it matters in data engineering, a reference for every
-> function (parameters and claims-processing uses), the `.env` configuration
-> rules, a Visual Studio Code tutorial, and the version-control table.
+> **Full documentation is in [`cgs_ai_Reference_Manual.docx`](cgs_ai_Reference_Manual.docx)**,
+> which covers the folder structure and why it matters in data engineering, a
+> reference for every function (parameters and claims-processing uses), the
+> `.env` configuration rules, a Visual Studio Code tutorial, and the
+> version-control table. It is a superset of this page — everything here is in
+> there too. `README.docx` is simply this page in Word form.
 >
 > **[`CGS_AI_Presentation.pptx`](docs/misc/CGS_AI_Presentation.pptx)** is the briefing deck
 > ("From GUI to Code using CGS_AI"), regenerated with

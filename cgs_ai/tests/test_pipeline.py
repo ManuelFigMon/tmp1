@@ -3946,14 +3946,11 @@ def test_no_markdown_content_is_missing_from_its_docx():
     Compares words rather than formatting, which is what "no content lost"
     means here.
 
-    README.md is EXCLUDED from this phrase-level sweep, on purpose. Its
-    .docx is not a conversion -- it is built from readme_content.py and is
-    a much larger document that covers the same ground in its own words,
-    so a near-verbatim probe reports differences that are not losses. It
-    also legitimately omits one thing: README.md's own pointer saying
-    "full documentation is in README.docx", which would be absurd inside
-    README.docx. The two tests below check that file by FACT instead --
-    every function, every optional package and every merged section.
+    EVERY Markdown file is swept, README.md included. It needed an
+    exemption only while the full manual was called README.docx and stood
+    in as its twin while saying three times as much in its own wording.
+    The manual is cgs_ai_Reference_Manual.docx now, so README.docx is a
+    faithful conversion like the others and is held to the same standard.
     """
     pytest.importorskip("docx")
     sys.path.insert(0, str(ROOT / "src" / "utils"))
@@ -3961,18 +3958,19 @@ def test_no_markdown_content_is_missing_from_its_docx():
 
     failures = {}
     for path in _projectMarkdown():
-        if path == ROOT / "README.md":
-            continue
         missing = contentMissingFrom(path, path.with_suffix(".docx"))
         if missing:
             failures[path.relative_to(ROOT).as_posix()] = missing[:3]
     assert not failures, f"content present in the .md but not the .docx: {failures}"
 
 
-def test_the_readme_docx_keeps_the_sections_merged_in_from_the_markdown():
+MANUAL = "cgs_ai_Reference_Manual.docx"
+
+
+def test_the_manual_keeps_the_sections_merged_in_from_the_markdown():
     """Named explicitly, so a regenerate cannot quietly drop them again.
 
-    README.docx is generated from readme_content.py, NOT from README.md.
+    The manual is generated from readme_content.py, NOT from README.md.
     Before the merge it was missing the whole Lite build, the worked
     pipeline, how to run the tests and the companion documents -- while
     README.md called it "the full documentation".
@@ -3981,18 +3979,18 @@ def test_the_readme_docx_keeps_the_sections_merged_in_from_the_markdown():
     sys.path.insert(0, str(ROOT / "src" / "utils"))
     from build_md_docx import docxText
 
-    body = docxText(ROOT / "README.docx")
+    body = docxText(ROOT / MANUAL)
     for topic in ("Lite Build", "run_path", "sys.modules", "steps aside",
                   "ordinary package", "claims_report_pipeline",
                   "synthetic_medicare_claims_202", "OnePager",
                   "python -m venv", "pytest -q", "get_comments",
                   "CGS_AI_Presentation"):
         assert topic.replace("`", "") in body, \
-            f"README.docx no longer mentions {topic!r}; re-run " \
+            f"{MANUAL} no longer mentions {topic!r}; re-run " \
             f"src/utils/readme_content.py after editing it"
 
     # Every function and optional package the Markdown names. These ARE in
-    # README.docx, in its own richer wording rather than the Markdown's
+    # the manual, in its own richer wording rather than the Markdown's
     # one-line table, which is why the phrase-level sweep above skips this
     # file and this fact-level check stands in for it.
     for function in ("scanFileSystem", "runSQLServerQuery", "formatData",
@@ -4000,24 +3998,24 @@ def test_the_readme_docx_keeps_the_sections_merged_in_from_the_markdown():
                      "convertSAS2Pandas", "copyExcelSheet2CSV",
                      "collectSystemMetrics", "zipFolder",
                      "runFilescanPipeline", "get_comments"):
-        assert function in body, f"README.docx does not document {function}"
+        assert function in body, f"{MANUAL} does not document {function}"
     for package in ("openpyxl", "pandas", "pyodbc", "psutil"):
         assert package in body, \
-            f"README.docx no longer names the optional package {package}"
+            f"{MANUAL} no longer names the optional package {package}"
 
 
-def test_the_readme_docx_describes_the_current_folder_layout():
+def test_the_manual_describes_the_current_folder_layout():
     """It was committed stale: the tree still showed the pre-move layout.
 
     readme_content.py was updated when the entry points moved into src/py,
-    but README.docx was never regenerated, so the document on disk sent
+    but the manual was never regenerated, so the document on disk sent
     readers to paths that no longer existed.
     """
     pytest.importorskip("docx")
     sys.path.insert(0, str(ROOT / "src" / "utils"))
     from build_md_docx import docxText
 
-    body = docxText(ROOT / "README.docx")
+    body = docxText(ROOT / MANUAL)
     assert "src/config/" in body or "config/" in body, \
         "the tree predates src/config"
     assert "main.py, Examples.py" in body or "entry points" in body, \

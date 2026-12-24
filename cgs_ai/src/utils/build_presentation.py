@@ -403,7 +403,7 @@ def buildSlides() -> List[str]:
                         ["Reusable everywhere", "Any SAS program",
                          "SAS, Python, PowerShell, Snowflake"],
                         ["Documented contract", "SAS documentation",
-                         "Header block + README.docx"]],
+                         "Header block + the reference manual"]],
                        headerHeight=290000, rowHeight=300000, monoColumns=(1, 2))
     body += textBox(90, "Note", MARGIN_X, 3560000, CONTENT_W, 500000,
                     paragraph(run("The difference: ", 1150, NAVY_DEEP, bold=True)

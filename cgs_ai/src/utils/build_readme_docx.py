@@ -2,7 +2,8 @@
 =====================================================================
   Program Name  : build_readme_docx.py
   Author        : Manuel Figallo
-  Purpose       : Generate README.docx for the cgs_ai project.
+  Purpose       : Generate cgs_ai_Reference_Manual.docx, the full
+                  cgs_ai manual.
   Version       : 1.0beta
   Created       : 2026-08-26
   Last Modified : 2026-08-26
