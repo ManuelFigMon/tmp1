@@ -711,7 +711,7 @@ def buildCortexDeck(sourcePath: str, outputPath: str,
 if __name__ == "__main__":
     src = sys.argv[1] if len(sys.argv) > 1 else "CGS_AI_DEMO_v2.pptx"
     dst = sys.argv[2] if len(sys.argv) > 2 else str(
-        Path(__file__).resolve().parent.parent.parent
+        Path(__file__).resolve().parent.parent.parent / "docs" / "misc"
         / "CGS_AI_CORTEX_PIPELINE_v1.pptx")
     imgDir = sys.argv[3] if len(sys.argv) > 3 else None
     print("wrote", buildCortexDeck(src, dst, imgDir))

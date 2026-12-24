@@ -496,5 +496,6 @@ def buildDemo(sourcePath: str, outputPath: str) -> str:
 if __name__ == "__main__":
     src = sys.argv[1] if len(sys.argv) > 1 else "CGS_AI_DEMO_v1.pptx"
     dst = sys.argv[2] if len(sys.argv) > 2 else str(
-        Path(__file__).resolve().parent.parent.parent / "CGS_AI_DEMO_v2.pptx")
+        Path(__file__).resolve().parent.parent.parent / "docs" / "misc"
+        / "CGS_AI_DEMO_v2.pptx")
     print("wrote", buildDemo(src, dst))

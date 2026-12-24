@@ -5,7 +5,7 @@ Load a Medicare claims CSV, publish it as a formatted Excel workbook, and
 email the notification. Needs openpyxl and access to the share.
 """
 
-SHARE = r"\\a70admed.com\R1\CGS\APPS\SAS\UNIT\SAS_G\GSIT_Prod\MANUAL\cgs_ai"
+SHARE = r"\\A70admed.com\r1\CGS\DEPTS\Nashville\GSIT\7_DataAnalytics\007_DataMart\DMW\UNIT\code\cgs_ai"
 
 
 # STEP 1. Import the python package

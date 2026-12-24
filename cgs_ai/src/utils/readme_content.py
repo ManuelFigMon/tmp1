@@ -124,17 +124,17 @@ def buildBody() -> str:
     x.append(para(
         "cgs_ai/\n"
         "├── README.docx\n"
-        "├── requirements.txt\n"
         "├── .env\n"
         "├── .gitignore\n"
         "├── docker-compose.yml\n"
         "├── __init__.py\n"
-        "├── cgs_ai_setup.py\n"
-        "├── Examples.py\n"
         "│\n"
         "├── src/\n"
+        "│   ├── config/    paths.ini  <-- WHERE THE PACKAGE LIVES\n"
         "│   ├── ps/        PowerShell implementations\n"
-        "│   ├── py/        Python implementations\n"
+        "│   ├── py/        Python implementations, and the entry points:\n"
+        "│   │              main.py, Examples.py, cgs_ai_setup.py,\n"
+        "│   │              pyproject.toml, requirements.txt\n"
         "│   ├── sas/       SAS wrapper macros\n"
         "│   ├── ingestion/\n"
         "│   ├── transforms/\n"
@@ -143,15 +143,15 @@ def buildBody() -> str:
         "│   ├── utils/     helpers.py, config.py, logger.py\n"
         "│   └── api/       routes.py, schemas.py\n"
         "│\n"
-        "├── tests/\n"
+        "├── tests/         and tests/scanFileSystem/\n"
         "├── data/          sample/, reference/\n"
-        "├── logs/          .gitkeep\n"
-        "└── main.py",
+        "├── docs/          misc/ holds the .pptx decks\n"
+        "└── logs/          .gitkeep",
         style="Code"))
     x.append(table(
         ["Icon", "Folder / File", "Description"],
         [["📄", "README.docx", "Project overview, setup, usage and examples."],
-         ["📄", "requirements.txt", "List of Python dependencies (all optional)."],
+         ["🛠️", "src/config/", "ALL configuration. paths.ini is where the package lives."],
          ["🔐", ".env", "Environment variables and API keys; never commit to GitHub."],
          ["🔶", ".gitignore", "Tells Git which files and folders to ignore."],
          ["🐳", "docker-compose.yml", "Optional: local SMTP sink and SQL Server for development."],
@@ -168,7 +168,9 @@ def buildBody() -> str:
          ["🧪", "tests/", "Unit tests, data-quality tests and integration tests."],
          ["🗄️", "data/", "Sample data, reference data and test datasets."],
          ["📄", "logs/", "Log files for debugging and monitoring."],
-         ["▶", "main.py", "Entry point to run the project as a CLI or pipeline runner."]],
+         ["📄", "docs/misc/", "The .pptx briefing and training decks."],
+         ["▶", "src/py/main.py", "Entry point to run the project as a CLI or pipeline runner."],
+         ["📄", "src/py/requirements.txt", "List of Python dependencies (all optional)."]],
         [800, 2600, 6800]))
 
     # ---------------- 3. Descriptions ----------------
@@ -195,8 +197,12 @@ def buildBody() -> str:
                          "validation."],
          ["📄", "logs/", "Runtime logs used in debugging, operational monitoring and "
                          "troubleshooting."],
-         ["▶", "main.py", "A clear, predictable entry point for running the "
-                          "application, service, CLI or pipeline."]],
+         ["▶", "src/py/main.py", "A clear, predictable entry point for running the "
+                          "application, service, CLI or pipeline. It sits beside the "
+                          "Python it dispatches to rather than at the project root."],
+         ["🛠️", "src/config/", "One place for configuration. paths.ini holds the UNC "
+                          "root, so moving the package to a new share is a single "
+                          "edit instead of a search-and-replace across the tree."]],
         [800, 2000, 7400]))
 
     # ---------------- 4. Why it matters ----------------
@@ -483,13 +489,14 @@ def buildBody() -> str:
          "(Ctrl+Shift+X) and install the Microsoft Python extension.", None),
         ("Step 2 - Open the project",
          "File > Open Folder, then select the cgs_ai folder -- the one containing "
-         "__init__.py and main.py. Opening the parent folder instead is the most "
+         "__init__.py and src\\py\\main.py. Opening the parent folder instead is "
+         "the most "
          "common setup mistake, because imports are resolved from the folder you "
          "open.", None),
         ("Step 3 - Create a virtual environment",
          "Open the integrated terminal with Ctrl+` and run:",
          "python -m venv .venv\n.venv\\Scripts\\activate\n"
-         "pip install -r requirements.txt"),
+         "pip install -r src\\py\\requirements.txt"),
         ("Step 4 - Select the interpreter",
          "Press Ctrl+Shift+P, type 'Python: Select Interpreter', and choose the "
          "one inside ./.venv. The chosen interpreter appears in the status bar; "
@@ -499,14 +506,15 @@ def buildBody() -> str:
          "Copy the template and edit the paths for your environment:",
          "copy .env.example .env"),
         ("Step 6 - Confirm the package imports",
-         "Open Examples.py and run it (the play button, or Ctrl+F5). Expected "
+         "Open src\\py\\Examples.py and run it (the play button, or Ctrl+F5). "
+         "Expected "
          "output:",
          ">>> cgs_ai imported from: ...\\cgs_ai\\__init__.py\n"
          ">>> Hello, World!\n>>> Hello, Manuel!\n>>> cgs_ai version: 1.0beta"),
         ("Step 7 - Run your first scan",
          "In the terminal, scan any folder you can read. Every flag has a default "
          "except the two required ones:",
-         "python main.py scanFileSystem ^\n"
+         "python src\\py\\main.py scanFileSystem ^\n"
          "    --input-folder-root \"C:\\Windows\\Logs\" ^\n"
          "    --extract-keyword \"error\" ^\n"
          "    --output-file-path \"data\\first_scan.csv\""),

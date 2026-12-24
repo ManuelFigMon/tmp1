@@ -7,18 +7,18 @@
 > function (parameters and claims-processing uses), the `.env` configuration
 > rules, a Visual Studio Code tutorial, and the version-control table.
 >
-> **[`CGS_AI_Presentation.pptx`](CGS_AI_Presentation.pptx)** is the briefing deck
+> **[`CGS_AI_Presentation.pptx`](docs/misc/CGS_AI_Presentation.pptx)** is the briefing deck
 > ("From GUI to Code using CGS_AI"), regenerated with
-> `python src/utils/build_presentation.py <template.pptx> CGS_AI_Presentation.pptx`.
+> `python src/utils/build_presentation.py <template.pptx> docs/misc/CGS_AI_Presentation.pptx`.
 
 ## Quickstart
 
 ```bash
 python -m venv .venv
 .venv\Scripts\activate            # Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r src\py\requirements.txt
 copy .env.example .env             # then edit the paths
-python Examples.py                 # confirms the package imports
+python src\py\Examples.py          # confirms the package imports
 ```
 
 ```python
@@ -58,7 +58,7 @@ share:
 
 ```python
 import runpy
-SHARE = r"\\a70admed.com\R1\CGS\APPS\SAS\UNIT\SAS_G\GSIT_Prod\MANUAL\cgs_ai"
+SHARE = r"\\A70admed.com\r1\CGS\DEPTS\Nashville\GSIT\7_DataAnalytics\007_DataMart\DMW\UNIT\code\cgs_ai"
 runpy.run_path(SHARE + r"\src\py\lite\cgs_ai\__init__.py", run_name="__init__")
 from cgs_ai import formatCSV, sendEmail
 ```

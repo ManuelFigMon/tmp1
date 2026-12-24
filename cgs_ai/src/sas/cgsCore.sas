@@ -33,8 +33,8 @@
   CONFIGURATION - edit for your environment, or set these from .env.
 ---------------------------------------------------------------------*/
 %global PS_FOLDER_PATH PYTHON_FOLDER_PATH POWERSHELL_EXE PYTHON_EXE CGS_ARG_N;
-%let PS_FOLDER_PATH     = \\a70admed.com\R1\CGS\APPS\SAS\UNIT\SAS_G\GSIT_Prod\MANUAL\cgs_ai\src\ps\;
-%let PYTHON_FOLDER_PATH = \\a70admed.com\R1\CGS\APPS\SAS\UNIT\SAS_G\GSIT_Prod\MANUAL\cgs_ai\src\py\;
+%let PS_FOLDER_PATH     = \\A70admed.com\r1\CGS\DEPTS\Nashville\GSIT\7_DataAnalytics\007_DataMart\DMW\UNIT\code\cgs_ai\src\ps\;
+%let PYTHON_FOLDER_PATH = \\A70admed.com\r1\CGS\DEPTS\Nashville\GSIT\7_DataAnalytics\007_DataMart\DMW\UNIT\code\cgs_ai\src\py\;
 %let POWERSHELL_EXE     = powershell.exe;
 %let PYTHON_EXE         = python.exe;
 

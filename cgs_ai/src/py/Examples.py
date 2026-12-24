@@ -75,8 +75,8 @@ print("cgs_ai version:", cgs_ai.__version__)
 #     To=TO,
 #     Message="The Issue Log of DB Tables is done. "
 #             "The nightly scan finished successfully.",
-#     ReportPath=r"\\a70admed.com\R1\CGS\APPS\SAS\UNIT\SAS_G"
-#                r"\GSIT_Prod\MANUAL\cgs_ai\data")
+#     ReportPath=r"\\A70admed.com\r1\CGS\DEPTS\Nashville\GSIT"
+#                r"\7_DataAnalytics\007_DataMart\DMW\UNIT\code\cgs_ai\data")
 #
 # cgs_ai.sendEmail(
 #     To=TO,

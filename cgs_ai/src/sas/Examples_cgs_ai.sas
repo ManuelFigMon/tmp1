@@ -15,10 +15,10 @@
   command WITHOUT executing it -- the safe way to try a new call.
 =====================================================================*/
 
-%include "\\a70admed.com\R1\CGS\APPS\SAS\UNIT\SAS_G\GSIT_Prod\MANUAL\cgs_ai\src\sas\cgsCore.sas";
-%include "\\a70admed.com\R1\CGS\APPS\SAS\UNIT\SAS_G\GSIT_Prod\MANUAL\cgs_ai\src\sas\cgsFunctions.sas";
-%include "\\a70admed.com\R1\CGS\APPS\SAS\UNIT\SAS_G\GSIT_Prod\MANUAL\cgs_ai\src\sas\logConnection.sas";
-%include "\\a70admed.com\R1\CGS\APPS\SAS\UNIT\SAS_G\GSIT_Prod\MANUAL\cgs_ai\src\sas\logEGProcess.sas";
+%include "\\A70admed.com\r1\CGS\DEPTS\Nashville\GSIT\7_DataAnalytics\007_DataMart\DMW\UNIT\code\cgs_ai\src\sas\cgsCore.sas";
+%include "\\A70admed.com\r1\CGS\DEPTS\Nashville\GSIT\7_DataAnalytics\007_DataMart\DMW\UNIT\code\cgs_ai\src\sas\cgsFunctions.sas";
+%include "\\A70admed.com\r1\CGS\DEPTS\Nashville\GSIT\7_DataAnalytics\007_DataMart\DMW\UNIT\code\cgs_ai\src\sas\logConnection.sas";
+%include "\\A70admed.com\r1\CGS\DEPTS\Nashville\GSIT\7_DataAnalytics\007_DataMart\DMW\UNIT\code\cgs_ai\src\sas\logEGProcess.sas";
 
 /* Optional per-run overrides */
 %*let PS_FOLDER_PATH     = \\a70admed.com\R1\...\cgs_ai\src\ps\;
@@ -31,7 +31,7 @@
 %scanFileSystem(
   input_folder_root=%str(\\A70admed.com\r1\CGS\APPS\SAS\UNIT\SAS_G\SAS\Manuel\data\logs\UNIT\HHH\Old_Programs\Old_logs;\\A70admed.com\r1\CGS\APPS\SAS\UNIT\SAS_G\SAS\Manuel\data\logs\UNIT\DME\Logs),
   extract_keyword=%str(real time;cpu time),
-  output_file_path=\\a70admed.com\R1\CGS\APPS\SAS\UNIT\SAS_G\GSIT_Prod\MANUAL\cgs_ai\data\scan_ps_test5.csv,
+  output_file_path=\\A70admed.com\r1\CGS\DEPTS\Nashville\GSIT\7_DataAnalytics\007_DataMart\DMW\UNIT\code\cgs_ai\data\scan_ps_test5.csv,
   metric_profile=sas_log
 );
 *;
@@ -111,7 +111,7 @@
 <p>The Issue Log of DB Tables is done. The nightly scan finished successfully.</p>
 <p>You can review the detailed report here:</p>
 <p style='font-family:Consolas,monospace;font-size:10pt'>
-\\a70admed.com\R1\CGS\APPS\SAS\UNIT\SAS_G\GSIT_Prod\MANUAL\cgs_ai\data</p>
+\\A70admed.com\r1\CGS\DEPTS\Nashville\GSIT\7_DataAnalytics\007_DataMart\DMW\UNIT\code\cgs_ai\data</p>
 <p>Regards,</p>
 <p style='margin-bottom:18px'>
 Manuel A. Figallo | Statistical Programmer IV and Analyst | CGS<br>

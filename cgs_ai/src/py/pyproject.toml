@@ -1,0 +1,44 @@
+# NOTE ON LOCATION. This file was moved from the project root into src/py.
+# Every path below is relative to THIS folder, and build commands must be run
+# from here:
+#
+#     cd src/py
+#     pip install -e .
+#
+# `pip install -e .` from the project root no longer finds a pyproject.toml.
+# Packaging tools look for it in the directory they are invoked in, not in a
+# parent, so this is the one consequence of the move that is not cosmetic.
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cgs_ai"
+version = "0.1.0"
+description = "CGS AI utilities that run inside Snowflake (standard-library only)."
+readme = "../../README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "CGS" }]
+keywords = ["snowflake", "regulations.gov", "cms", "public-comments"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Operating System :: OS Independent",
+]
+# No runtime dependencies: stdlib only so it runs in Snowflake's sandbox.
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+cgs-ai-regulations = "cgs_ai.regulations:main"
+
+[tool.hatch.build.targets.wheel]
+# The importable "cgs_ai" package is the single-file lite build. This said
+# "src/cgs_ai", a path that has never existed in this repository, so the
+# wheel target was already wrong before the move; it is now at least
+# pointing at a folder that is there.
+packages = ["lite/cgs_ai"]

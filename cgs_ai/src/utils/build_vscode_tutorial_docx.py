@@ -67,7 +67,16 @@ CONTACT_TITLE = "Statistical Programmer IV and Analyst  ·  CGS"
 SUBTITLE = "A beginner's tutorial  ·  CGS  ·  no experience needed."
 
 #: The share holding cgs_ai, quoted verbatim in Next Steps.
-SHARE = r"\\a70admed.com\R1\CGS\APPS\SAS\UNIT\SAS_G\GSIT_Prod\MANUAL\cgs_ai"
+# The package root comes from src/config/paths.ini -- see that folder's
+# README. It is read rather than written out here so that moving the share
+# is one edit, not a search-and-replace through every generator. The
+# fallback keeps this script runnable when it is copied out of the package.
+try:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+    from src.config import rootPath
+    SHARE = rootPath()
+except Exception:                       # noqa: BLE001 - copied out of tree
+    SHARE = r"\\A70admed.com\r1\CGS\DEPTS\Nashville\GSIT\7_DataAnalytics\007_DataMart\DMW\UNIT\code\cgs_ai"
 
 #: Newest first. Date, version, who, what changed.
 VERSION_HISTORY = [

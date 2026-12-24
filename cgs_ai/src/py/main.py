@@ -1,4 +1,4 @@
-"""
+r"""
 =====================================================================
   Program Name  : main.py
   Author        : Manuel Figallo
@@ -25,7 +25,12 @@ import argparse
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+# The PACKAGE ROOT, so "src.py.scanFileSystem" and "src.pipelines.*" below
+# resolve. This file lives at <root>/src/py/main.py, so the root is three
+# levels up -- it was one level up until main.py moved into src/py, and
+# .parent alone silently put src/py on the path instead, where no "src"
+# package exists and every command failed with ModuleNotFoundError.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 __version__ = "1.0beta"
 

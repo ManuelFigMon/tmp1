@@ -43,7 +43,7 @@ __version__ = "1.0beta"
 # Configuration -- everything an end user needs to change lives here.
 # --------------------------------------------------------------------- #
 
-SHARE = r"\\a70admed.com\R1\CGS\APPS\SAS\UNIT\SAS_G\GSIT_Prod\MANUAL\cgs_ai"
+SHARE = r"\\A70admed.com\r1\CGS\DEPTS\Nashville\GSIT\7_DataAnalytics\007_DataMart\DMW\UNIT\code\cgs_ai"
 
 LITE_PACKAGE = rf"{SHARE}\src\py\lite\cgs_ai\__init__.py"
 CLAIMS_CSV = rf"{SHARE}\data\synthetic_medicare_claims.csv"

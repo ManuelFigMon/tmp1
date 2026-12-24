@@ -29,8 +29,17 @@ from typing import Dict, List
 
 __version__ = "1.0beta"
 
-SHARE_FULL = r"\\a70admed.com\R1\CGS\APPS\SAS\UNIT\SAS_G\GSIT_Prod\MANUAL\cgs_ai"
-SHARE_SHORT = r"\\a70admed.com\R1\CGS\...\MANUAL\cgs_ai"
+# The package root comes from src/config/paths.ini -- see that folder's
+# README, so moving the share is one edit rather than a search-and-replace.
+try:
+    import sys
+    from pathlib import Path as _Path
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent.parent))
+    from src.config import rootPath
+    SHARE_FULL = rootPath()
+except Exception:                       # noqa: BLE001 - copied out of tree
+    SHARE_FULL = r"\\A70admed.com\r1\CGS\DEPTS\Nashville\GSIT\7_DataAnalytics\007_DataMart\DMW\UNIT\code\cgs_ai"
+SHARE_SHORT = r"\\A70admed.com\r1\CGS\...\code\cgs_ai"
 
 CONTACT = "Manuel Figallo"
 FILENAME = "claims_report_pipeline_v0_2.py"
