@@ -65,8 +65,8 @@ the `.html` whenever you copy it.**
 as asked. Three tabs were added that the prompt did not ask for because the
 page is more usable with them: `Overview` (counts, and which language to
 reach for), `All Components` (one grid to search across all three at once),
-and `How to Use` (calling conventions). Say the word if you would rather
-have only the three.
+and `How to Use` (calling conventions). These were raised as additions and
+**kept, on the requester's confirmation** — all six tabs are intended.
 
 **The required columns.** Every grid has **Name**, **Usage** and
 **Description**. Two more are included because a navigation aid needs them:
